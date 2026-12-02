@@ -1,0 +1,412 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api.js";
+import { Button, ErrorBox } from "../components/Ui.jsx";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  ExternalLink,
+  FileDown,
+  Plus,
+  Trash2,
+} from "lucide-react";
+
+const subjects = [
+  "Afrikaans",
+  "English",
+  "isiNdebele",
+  "isiXhosa",
+  "isiZulu",
+  "Sepedi",
+  "Sesotho",
+  "Setswana",
+  "siSwati",
+  "Tshivenda",
+  "Xitsonga",
+  "Mathematics",
+  "Mathematical Literacy",
+  "Technical Mathematics",
+  "Physical Sciences",
+  "Technical Sciences",
+  "Life Sciences",
+  "Agricultural Sciences",
+  "Agricultural Management Practices",
+  "Agricultural Technology",
+  "Accounting",
+  "Business Studies",
+  "Economics",
+  "Geography",
+  "History",
+  "Life Orientation",
+  "Religion Studies",
+  "Computer Applications Technology",
+  "Information Technology",
+  "Engineering Graphics and Design",
+  "Civil Technology",
+  "Electrical Technology",
+  "Mechanical Technology",
+  "Visual Arts",
+  "Dramatic Arts",
+  "Music",
+  "Dance Studies",
+  "Design",
+  "Tourism",
+  "Hospitality Studies",
+  "Consumer Studies",
+  "Other",
+];
+
+export default function Check() {
+  const [step, setStep] = useState(1);
+  const [rows, setRows] = useState(
+    Array.from({ length: 7 }, () => ({ name: "", mark: "" })),
+  );
+  const [courses, setCourses] = useState([]);
+  const [search, setSearch] = useState("");
+  const [courseName, setCourseName] = useState("");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    api
+      .courses()
+      .then(setCourses)
+      .catch((e) => setError(e.message));
+  }, []);
+
+  const grouped = useMemo(() => {
+    const map = {};
+    courses.forEach((c) => {
+      (map[c.name] ||= []).push(c);
+    });
+    return Object.entries(map)
+      .map(([name, list]) => ({
+        name,
+        list,
+        minAps: Math.min(...list.map((c) => c.min_aps)),
+      }))
+      .filter((g) =>
+        `${g.name} ${g.list.map((c) => c.university_name).join(" ")}`
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [courses, search]);
+
+  const aps = results[0]?.aps;
+  const qualifies = results.filter((r) => r.qualifies);
+  const notYet = results.filter((r) => !r.qualifies);
+
+  function update(i, key, val) {
+    setRows((prev) => prev.map((r, n) => (n === i ? { ...r, [key]: val } : r)));
+  }
+  function addRow() {
+    if (rows.length < 12) setRows((prev) => [...prev, { name: "", mark: "" }]);
+  }
+  function removeRow(i) {
+    if (rows.length > 6) setRows((prev) => prev.filter((_, n) => n !== i));
+  }
+
+  function next() {
+    if (
+      rows.some(
+        (r) =>
+          !r.name ||
+          r.mark === "" ||
+          Number(r.mark) < 0 ||
+          Number(r.mark) > 100,
+      )
+    )
+      return setError(
+        "Please enter a subject and a mark from 0 to 100 for each row.",
+      );
+    const names = rows.map((r) => r.name.trim().toLowerCase());
+    if (new Set(names).size !== names.length)
+      return setError(
+        "You entered the same subject twice. Please remove the duplicate.",
+      );
+    setError("");
+    setStep(2);
+  }
+
+  async function submit() {
+    if (!courseName) return setError("Choose your dream course first.");
+    setLoading(true);
+    setError("");
+    try {
+      const list = courses.filter((c) => c.name === courseName);
+      const subjectsPayload = rows.map((r) => ({
+        name: r.name,
+        mark: Number(r.mark),
+      }));
+      const checked = await Promise.all(
+        list.map(async (c) => ({
+          course: c,
+          ...(await api.check({
+            subjects: subjectsPayload,
+            dreamCourseId: c.id,
+          })),
+        })),
+      );
+      setResults(
+        checked.sort(
+          (a, b) =>
+            b.qualifies - a.qualifies || a.required_aps - b.required_aps,
+        ),
+      );
+      setStep(3);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function ResultCard({ r }) {
+    return (
+      <div className="card" style={{ padding: 16, marginBottom: 12 }}>
+        <h3>{r.course.university_name}</h3>
+        <p className="muted">
+          {courseName} · Your APS {r.aps} vs Required {r.required_aps}
+        </p>
+        {r.reasons?.length > 0 && (
+          <ul>
+            {r.reasons.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        )}
+        <div className="result-actions">
+          {r.course.application_url && (
+            <a
+              className="btn btn-primary"
+              href={r.course.application_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Apply now <ExternalLink size={17} />
+            </a>
+          )}
+          {r.course.prospectus_url && (
+            <a
+              className="btn btn-light"
+              href={r.course.prospectus_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FileDown size={17} /> Prospectus
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section className="page container narrow">
+      <div className="page-heading">
+        <span className="eyebrow">YOUR ELIGIBILITY CHECK</span>
+        <h1>Let’s find your next step.</h1>
+        <p>
+          Use your latest marks. You can check again when your results change.
+        </p>
+      </div>
+      <div className="wizard card">
+        <div className="wizard-progress">
+          <span className={step >= 1 ? "active" : ""}>
+            1 <small>Your marks</small>
+          </span>
+          <i className={step >= 2 ? "active" : ""} />
+          <span className={step >= 2 ? "active" : ""}>
+            2 <small>Your course</small>
+          </span>
+          <i className={step >= 3 ? "active" : ""} />
+          <span className={step >= 3 ? "active" : ""}>
+            3 <small>Your result</small>
+          </span>
+        </div>
+        {error && <ErrorBox message={error} />}
+
+        {step === 1 && (
+          <>
+            <h2>What are your subjects?</h2>
+            <p className="muted">
+              Enter your subjects and marks. Most learners have 7, add more if
+              you did extra subjects. Life Orientation is excluded from APS,
+              your best 6 count.
+            </p>
+            <div className="subject-list">
+              {rows.map((r, i) => (
+                <div className="subject-row" key={i}>
+                  <label>
+                    <span>Subject {i + 1}</span>
+                    <select
+                      value={r.name}
+                      onChange={(e) => update(i, "name", e.target.value)}
+                    >
+                      <option value="">Choose subject</option>
+                      {subjects.map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>Mark (%)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      placeholder="e.g. 65"
+                      value={r.mark}
+                      onChange={(e) => update(i, "mark", e.target.value)}
+                    />
+                  </label>
+                  {rows.length > 6 && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => removeRow(i)}
+                      aria-label="Remove subject"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {rows.length < 12 && (
+              <button type="button" className="text-button" onClick={addRow}>
+                <Plus size={18} /> Add another subject
+              </button>
+            )}
+            <Button onClick={next} className="full">
+              Choose my course <ArrowRight size={18} />
+            </Button>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <h2>What do you want to study?</h2>
+            <p className="muted">
+              Search by course or university. We’ll check every university
+              offering it.
+            </p>
+            <input
+              className="search-input"
+              placeholder="Search courses…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <div className="course-select">
+              {grouped.map((g) => (
+                <button
+                  key={g.name}
+                  className={
+                    courseName === g.name
+                      ? "course-option selected"
+                      : "course-option"
+                  }
+                  onClick={() => setCourseName(g.name)}
+                >
+                  <span>
+                    <b>{g.name}</b>
+                    <small>
+                      {g.list.length} universit
+                      {g.list.length === 1 ? "y" : "ies"} · APS {g.minAps}+
+                    </small>
+                  </span>
+                  <span className="radio-dot" />
+                </button>
+              ))}
+              {!grouped.length && (
+                <p className="muted">No matching courses found.</p>
+              )}
+            </div>
+            <div className="wizard-actions">
+              <Button variant="light" onClick={() => setStep(1)}>
+                <ArrowLeft size={18} /> Back
+              </Button>
+              <Button onClick={submit} disabled={loading}>
+                {loading ? "Checking…" : "Check my result"}{" "}
+                <ArrowRight size={18} />
+              </Button>
+            </div>
+          </>
+        )}
+
+        {step === 3 && results.length > 0 && (
+          <div className="result-wrap">
+            <div
+              className={
+                qualifies.length
+                  ? "result-banner success"
+                  : "result-banner fail"
+              }
+            >
+              {qualifies.length ? (
+                <CheckCircle2 size={38} />
+              ) : (
+                <AlertTriangle size={38} />
+              )}
+              <h2>
+                {qualifies.length ? "You Qualify!" : "You Don’t Qualify Yet"}
+              </h2>
+              <p>
+                {qualifies.length
+                  ? `You qualify for ${courseName} at ${qualifies.length} of ${results.length} universities. Your APS is ${aps}.`
+                  : `That’s okay. Your APS is ${aps}. Let’s look at alternatives.`}
+              </p>
+            </div>
+            {qualifies.length > 0 && (
+              <>
+                <h3>You qualify here</h3>
+                {qualifies.map((r) => (
+                  <ResultCard key={r.course.id} r={r} />
+                ))}
+              </>
+            )}
+            {notYet.length > 0 && (
+              <>
+                <h3>Not yet here</h3>
+                {notYet.map((r) => (
+                  <ResultCard key={r.course.id} r={r} />
+                ))}
+              </>
+            )}
+            {!qualifies.length && (
+              <Button
+                onClick={() =>
+                  navigate("/recommendations", {
+                    state: {
+                      subjects: rows.map((r) => ({
+                        name: r.name,
+                        mark: Number(r.mark),
+                      })),
+                      aps,
+                    },
+                  })
+                }
+              >
+                See courses I qualify for <ArrowRight size={17} />
+              </Button>
+            )}
+            <button
+              className="text-button"
+              onClick={() => {
+                setStep(2);
+                setResults([]);
+              }}
+            >
+              Check another course
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

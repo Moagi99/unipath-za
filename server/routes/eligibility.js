@@ -1,0 +1,54 @@
+import { Router } from "express";
+import { query } from "../db.js";
+import { checkCourse } from "../eligibility.js";
+const router = Router();
+router.post("/", async (req, res, next) => {
+  try {
+    const { subjects, dreamCourseId } = req.body || {};
+    if (!Array.isArray(subjects) || !dreamCourseId)
+      return res
+        .status(400)
+        .json({ error: "Please provide subjects and a dreamCourseId." });
+    if (
+      subjects.some(
+        (s) =>
+          !s.name ||
+          !Number.isFinite(Number(s.mark)) ||
+          Number(s.mark) < 0 ||
+          Number(s.mark) > 100,
+      )
+    )
+      return res
+        .status(400)
+        .json({
+          error: "Each subject needs a name and a mark between 0 and 100.",
+        });
+    const names = subjects.map((s) => String(s.name).trim().toLowerCase());
+    if (new Set(names).size !== names.length)
+      return res
+        .status(400)
+        .json({ error: "Please enter each subject only once." });
+    const { rows } = await query("SELECT * FROM courses WHERE id=$1", [
+      dreamCourseId,
+    ]);
+    if (!rows.length)
+      return res.status(404).json({ error: "Course not found" });
+    const course = rows[0],
+      result = checkCourse(subjects, course);
+    await query(
+      "INSERT INTO learner_checks(subjects,aps,dream_course_id,result) VALUES($1,$2,$3,$4)",
+      [JSON.stringify(subjects), result.aps, course.id, JSON.stringify(result)],
+    );
+    const university = await query(
+      "SELECT name,website_url,prospectus_url,application_url FROM universities WHERE id=$1",
+      [course.university_id],
+    );
+    res.json({
+      ...result,
+      course: { id: course.id, name: course.name, ...university.rows[0] },
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+export default router;
