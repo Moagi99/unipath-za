@@ -28,7 +28,9 @@ router.post("/", async (req, res, next) => {
       return res
         .status(400)
         .json({ error: "Please enter each subject only once." });
-    const { rows } = await query("SELECT * FROM courses WHERE id=$1", [
+    const { rows } = await query(
+      "SELECT c.*,u.aps_excludes_level_one,u.aps_excludes_life_orientation FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.id=$1",
+      [
       dreamCourseId,
     ]);
     if (!rows.length)

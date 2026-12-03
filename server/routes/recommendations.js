@@ -19,7 +19,7 @@ async function handle(req, res, next) {
       return res.status(400).json({ error: "subjects must be an array." });
     const aps = Number(body.aps) || calculateAPS(subjects);
     const { rows } = await query(
-      `SELECT c.*,u.name AS university_name,u.website_url,u.prospectus_url,u.application_url FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.min_aps<=$1 ORDER BY c.min_aps DESC,c.name`,
+      `SELECT c.*,u.name AS university_name,u.website_url,u.prospectus_url,u.application_url,u.aps_excludes_level_one,u.aps_excludes_life_orientation,u.data_source_year,u.data_verified_at FROM courses c JOIN universities u ON u.id=c.university_id WHERE c.min_aps<=$1 ORDER BY c.min_aps DESC,c.name`,
       [aps],
     );
     const matched = rows
