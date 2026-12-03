@@ -1,0 +1,17 @@
+-- TUT Faculty of Economics and Finance (GaRankuwa Campus)
+-- Source: First-Year Course Information 2027, lines 266-338 of tut-2027.txt
+-- APS varies by subject choice; min_aps stores the lowest value.
+-- Subject alternatives are in description, not required_subjects (schema has no OR logic).
+
+DELETE FROM courses
+WHERE university_id = '10000000-0000-4000-8000-000000000004'
+  AND faculty = 'Economics and Finance';
+
+INSERT INTO courses(university_id,name,faculty,min_aps,duration_years,maths_type,required_subjects,description) VALUES
+('10000000-0000-4000-8000-000000000004','Dip (Accounting)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa, Mbombela, Polokwane. Closes 30/9. Also need Accounting level 3, or Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 5. APS 22 with Accounting/Maths, 24 with Maths Lit. Careers: financial accountant, auditor, asset manager.'),
+('10000000-0000-4000-8000-000000000004','Dip (Economics)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa. Closes 31/7. Also need Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 6. APS 22 with Maths, 24 with Maths Lit. Careers: economist, financial analyst, consultant, banking, insurance, investment.'),
+('10000000-0000-4000-8000-000000000004','Dip (Financial Management)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa, Mbombela, Polokwane. Closes 30/9. Also need Accounting level 3, or Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 5. APS 22 with Accounting/Maths, 24 with Maths Lit. Careers: management accountant, financial controller, budget controller.'),
+('10000000-0000-4000-8000-000000000004','Dip (Financial Planning)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa. Closes 30/9. Also need Accounting level 3, or Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 5. APS 22 with Accounting/Maths, 24 with Maths Lit. Careers: financial planner, financial analyst, investment analyst.'),
+('10000000-0000-4000-8000-000000000004','Dip (Internal Auditing)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa, Mbombela, Polokwane. Closes 30/9. Also need Accounting level 3, or Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 5. APS 22 with Accounting/Maths, 24 with Maths Lit. Careers: auditor.'),
+('10000000-0000-4000-8000-000000000004','Dip (Public Finance)','Economics and Finance',22,3,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa, Mbombela, Polokwane. Closes 30/9. Also need Accounting level 4, or Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 5. APS 22 with Maths, 23 with Accounting, 24 with Maths Lit. Careers: state accountant in government and statutory institutions.'),
+('10000000-0000-4000-8000-000000000004','HCert (Accounting)','Economics and Finance',22,1,'Maths Lit Accepted','[{"subject":"English","min_mark":50}]','GaRankuwa. Closes 30/9. Also need Mathematics/Technical Mathematics level 3, or Mathematical Literacy level 4. APS 22 with Maths, 23 with Maths Lit. Feeds into Dip (Accounting), Internal Auditing, Financial Management, Financial Planning or Public Finance. Careers: accounting technician, bookkeeper, tax consultant.');
