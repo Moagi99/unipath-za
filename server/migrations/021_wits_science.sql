@@ -1,0 +1,24 @@
+-- Wits Faculty of Science
+-- Source: Wits Undergraduate Prospectus for 2027 cohort (wits2.txt lines 1500-1650)
+-- Closing date 30 September 2026. English HL or FAL.
+-- All applicants must write the NBT by 31 October 2026.
+-- Wits APS stored as published. Levels converted: 5=60, 6=70, 7=80.
+
+DELETE FROM courses
+WHERE university_id = '10000000-0000-4000-8000-000000000003'
+  AND faculty = 'Science';
+
+INSERT INTO courses(university_id,name,faculty,min_aps,duration_years,maths_type,required_subjects,description) VALUES
+('10000000-0000-4000-8000-000000000003','Bachelor of Science (BSc) General','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":60}]','NBT required by 31 October 2026. Waitlist: APS 40-41, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Biological Sciences','Science',43,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":60}]','Biological Sciences. NBT required by 31 October 2026. Waitlist: APS 41-42, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the fields of Geographical and Archaeological Sciences','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":60}]','Earth Sciences. NBT required by 31 October 2026. Waitlist: APS 40-41, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Geospatial Sciences','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":60}]','Earth Sciences. NBT required by 31 October 2026. Waitlist: APS 40-41, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Environmental Studies','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":60}]','Earth Sciences. NBT required by 31 October 2026. Waitlist: APS 40-41, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Geological Sciences','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70},{"subject":"Physical Sciences","min_mark":60}]','Earth Sciences. NBT required by 31 October 2026.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Actuarial Science','Science',44,3,'Mathematics','[{"subject":"English","min_mark":80},{"subject":"Mathematics","min_mark":80},{"subject":"Physical Sciences","min_mark":80}]','Mathematical Sciences. NBT required by 31 October 2026. Waitlist: APS 44+ with English level 6, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Computational and Applied Mathematics','Science',44,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70}]','Mathematical Sciences. NBT required by 31 October 2026. Waitlist: APS 41-43, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Computer Science','Science',44,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70}]','Mathematical Sciences. NBT required by 31 October 2026. Waitlist: APS 41-43, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Mathematical Sciences','Science',44,3,'Mathematics','[{"subject":"English","min_mark":80},{"subject":"Mathematics","min_mark":80},{"subject":"Physical Sciences","min_mark":80}]','Mathematical Sciences. NBT required by 31 October 2026. Waitlist: APS 44+ with English level 6, Mathematics level 7 and Physical Sciences level 7, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Physical Sciences (Chemistry/Physics)','Science',42,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70},{"subject":"Physical Sciences","min_mark":60}]','Physical Sciences. NBT required by 31 October 2026.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Chemistry with Chemical Engineering','Science',43,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70},{"subject":"Physical Sciences","min_mark":70}]','Physical Sciences. NBT required by 31 October 2026. Waitlist: APS 40-42, subject to place availability.'),
+('10000000-0000-4000-8000-000000000003','Bachelor of Science in the field of Astronomy and Astrophysics','Science',43,3,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":70},{"subject":"Physical Sciences","min_mark":70}]','Physical Sciences. NBT required by 31 October 2026. Waitlist: APS 40-42, subject to place availability.');
