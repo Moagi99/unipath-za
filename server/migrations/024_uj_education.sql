@@ -1,0 +1,23 @@
+-- UJ Faculty of Education
+-- Source: UJ Undergraduate Prospectus 2027 (uj2027.txt lines 2710-3100)
+-- All BEd APS 28 excluding Life Orientation. English HL 60% or FAL 70% (stored as 60).
+
+DELETE FROM courses
+WHERE university_id = '10000000-0000-4000-8000-000000000001'
+  AND faculty = 'Education';
+
+INSERT INTO courses(university_id,name,faculty,min_aps,duration_years,maths_type,required_subjects,description) VALUES
+('10000000-0000-4000-8000-000000000001','BEd Foundation Phase Teaching (Grade R-3)','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":40}]','B5BFPQ. SWC campus. English HL 60% or FAL 70%. Mathematical Literacy / Technical Mathematics 60%+ accepted.'),
+('10000000-0000-4000-8000-000000000001','BEd Intermediate Phase Teaching (Grade 4-7)','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":40}]','B5BITQ. SWC campus. English HL 60% or FAL 70%. Mathematical Literacy / Technical Mathematics 60%+ accepted.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Life Orientation Psychology','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60}]','B5LOPQ. APK campus. English HL 60% or FAL 70%. No Mathematics requirement listed.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Accounting','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50}]','B5BSAQ. APK campus. Commerce Education. English HL 60% or FAL 70%. Mathematical Literacy not applicable.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Business Management','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50}]','B5BSBQ. APK campus. Commerce Education. English HL 60% or FAL 70%. Mathematical Literacy 60%+ accepted.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Economics','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50}]','B5BSEQ. APK campus. Commerce Education. English HL 60% or FAL 70%. Mathematical Literacy not applicable.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: English','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60}]','B5LAEQ. APK campus. Language Education. English HL 60% or FAL 70%.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Afrikaans','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Afrikaans","min_mark":50}]','B5LAFQ. APK campus. Language Education. English HL 60% or FAL 70%. Afrikaans HL 50% or FAL 60%.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: isiZulu','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"isiZulu","min_mark":50}]','B5LAZQ. APK campus. Language Education. English HL 60% or FAL 70%. isiZulu HL 50% or FAL 60%.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Sepedi','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Sepedi","min_mark":50}]','B5LASQ. APK campus. Language Education. English HL 60% or FAL 70%. Sepedi HL 50% or FAL 60%.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Geography','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50},{"subject":"Geography","min_mark":40}]','B5SGEQ. APK campus. English HL 60% or FAL 70%. Mathematical Literacy 70%+ accepted. Physical Sciences or Life Sciences 40%+ also required.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Life Sciences','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50},{"subject":"Life Sciences","min_mark":50}]','B5SLSQ. APK campus. English HL 60% or FAL 70%. Mathematical Literacy 70%+ accepted.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Mathematics','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50}]','B5SMMQ. APK campus. English HL 60% or FAL 70%. Mathematical Literacy 70%+ accepted per prospectus table.'),
+('10000000-0000-4000-8000-000000000001','BEd Senior Phase and FET Teaching: Physical Science','Education',28,4,'Mathematics','[{"subject":"English","min_mark":60},{"subject":"Mathematics","min_mark":50},{"subject":"Physical Sciences","min_mark":50}]','B5SPSQ. APK campus. English HL 60% or FAL 70%. Mathematical Literacy not applicable.');

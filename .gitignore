@@ -9,3 +9,6 @@ client/dist/
 .DS_Store
 server/migrations/*.pdf
 server/migrations/*.txt
+uj2027.pdf
+uj2027.txt
+uj_fada.txt
