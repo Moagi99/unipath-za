@@ -12,3 +12,7 @@ server/migrations/*.txt
 uj2027.pdf
 uj2027.txt
 uj_fada.txt
+data/**/uct-raw.txt
+data/**/uct-prospectus-*.txt
+data/**/uct-prospectus-*.pdf
+data/**/uct-admissions.txt
