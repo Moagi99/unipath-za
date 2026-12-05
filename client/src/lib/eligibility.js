@@ -89,12 +89,93 @@ export function calculateAPS(subjects = []) {
   return points.slice(0, 6).reduce((sum, n) => sum + n, 0);
 }
 
+
+function uctScore(subjects, course) {
+  const rules = course.aps_rules || {};
+  const best = new Map();
+  for (const s of subjects) {
+    const name = norm(s.name);
+    const mark = Number(s.mark);
+    if (!name || name === "life orientation" || name === "advanced programme mathematics" || !Number.isFinite(mark)) continue;
+    best.set(name, Math.max(best.get(name) ?? -1, mark));
+  }
+  const val = (m) => (m == null ? 0 : m < 40 ? 0 : m);
+  const forced = new Set();
+  const english = [...best.keys()].find((n) => n.startsWith("english "));
+  if (english) forced.add(english);
+  for (const group of course.subject_requirements || []) {
+    let pick = null, pickMark = -1;
+    for (const opt of group.any_of || []) {
+      const f = findSubject(subjects, opt.subject);
+      if (f && Number(f.mark) > pickMark) { pick = norm(f.name); pickMark = Number(f.mark); }
+    }
+    if (pick) forced.add(pick);
+  }
+  const rest = [...best.entries()]
+    .filter(([n]) => !forced.has(n))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, Math.max(0, 6 - forced.size));
+  const counted = [...forced].map((n) => [n, best.get(n)]).concat(rest);
+  const aps600 = counted.reduce((sum, [, m]) => sum + val(m), 0);
+  let fps = aps600;
+  if (rules.score_max === 800) {
+    fps = aps600 + val(best.get("mathematics")) + val(best.get("physical sciences"));
+  }
+  return { aps600, fps };
+}
+
+function uctThreshold(rules) {
+  const cands = [];
+  if (rules.band_a != null) cands.push(rules.band_a);
+  if (rules.band_b_wps != null) {
+    const uplift = rules.score_max === 900 ? 1.2 : 1.1;
+    cands.push(Math.ceil(rules.band_b_wps / uplift));
+  }
+  const c = rules.band_c;
+  if (typeof c === "number") cands.push(c);
+  else if (c && !c.destination) {
+    const vals = Object.values(c).filter((v) => typeof v === "number");
+    if (vals.length) cands.push(Math.min(...vals));
+  }
+  return cands.length ? Math.min(...cands) : null;
+}
+
 export function checkCourse(subjects, course) {
   const aps = calculateAPS(subjects);
   const reasons = [];
   const missing_subjects = [];
 
-  if (aps < Number(course.min_aps)) {
+  const rules = course.aps_rules || {};
+  const isUct = rules.system === "uct_fps";
+  let fps = null;
+  let band = null;
+
+  if (isUct) {
+    const score = uctScore(subjects, course);
+    fps = score.fps;
+    if (rules.score_max === 900) {
+      const sub = Number(rules.aps_subminimum);
+      if (Number.isFinite(sub) && sub > 0 && score.aps600 < sub) {
+        reasons.push(
+          `Your UCT APS is ${score.aps600}/600. This course needs at least ${sub}, plus NBT scores.`,
+        );
+      }
+      band = "NBT required";
+    } else {
+      const threshold = uctThreshold(rules);
+      band =
+        rules.band_a != null && fps >= rules.band_a
+          ? "A"
+          : threshold != null && fps >= threshold
+            ? "B/C possible"
+            : "Below bands";
+      if (threshold != null && fps < threshold) {
+        reasons.push(
+          `Your UCT score is ${fps}/${rules.score_max}. Entry bands for this course start at ${threshold}.`,
+        );
+      }
+    }
+  } else if (aps < Number(course.min_aps)) {
     reasons.push(
       `Your APS is ${aps}. This course needs at least ${course.min_aps}.`,
     );
@@ -188,6 +269,8 @@ export function checkCourse(subjects, course) {
   return {
     qualifies: reasons.length === 0,
     aps,
+    fps,
+    band,
     required_aps: Number(course.min_aps),
     reasons,
     missing_subjects: [...new Set(missing_subjects)],
