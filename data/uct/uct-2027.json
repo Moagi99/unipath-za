@@ -1,0 +1,501 @@
+{
+  "university": "UCT",
+  "prospectus_year": 2027,
+  "scoring": {
+    "aps": {
+      "max": 600,
+      "rule": "English + 5 best others, excl LO/AP, required subjects forced in, <40% = 0"
+    },
+    "fps_by_faculty": {
+      "commerce": 600,
+      "ebe": 600,
+      "humanities": 600,
+      "law": 600,
+      "science": {
+        "max": 800,
+        "rule": "APS + Maths + Physical Sciences (doubled)"
+      },
+      "health": {
+        "max": 900,
+        "rule": "APS + AL + QL + MAT NBT scores"
+      }
+    },
+    "wps": "FPS * (1 + disadvantage_factor), factor 0-10% (health 0-20%), SA/permanent residents only",
+    "redress_categories": [
+      "1: Black",
+      "2: Coloured",
+      "3: Indian",
+      "4: Chinese"
+    ],
+    "bands": {
+      "A": "unweighted FPS, guaranteed",
+      "B": "WPS, likely",
+      "C": "FPS, redress categories only, possible"
+    }
+  },
+  "programmes": [
+    {
+      "faculty": "commerce",
+      "name": "BCom/BBusSc general",
+      "score_max": 600,
+      "band_a": 435,
+      "band_b_wps": 470,
+      "band_c": {
+        "min": 430,
+        "max": 434,
+        "destination": "EDU only"
+      },
+      "subjects": {
+        "mathematics": 60,
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "al": "Upper Intermediate+",
+        "ql": "Upper Intermediate+"
+      },
+      "source_page": 27
+    },
+    {
+      "faculty": "commerce",
+      "name": "BCom/BBusSc Computer Science & Statistics/Data Science",
+      "score_max": 600,
+      "band_a": 435,
+      "band_b_wps": 470,
+      "band_c": {
+        "min": 430,
+        "max": 434,
+        "destination": "EDU only"
+      },
+      "subjects": {
+        "mathematics": 70,
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "al": "Upper Intermediate+",
+        "ql": "Upper Intermediate+"
+      },
+      "source_page": 28
+    },
+    {
+      "faculty": "commerce",
+      "name": "BBusSc Actuarial Science / Quantitative Finance",
+      "score_max": 600,
+      "band_a": 500,
+      "band_b_wps": 525,
+      "band_c": {
+        "min": 475,
+        "max": 479,
+        "destination": "EDU only"
+      },
+      "subjects": {
+        "mathematics": 80,
+        "english_hl": 60,
+        "english_fal": 80
+      },
+      "nbt": {
+        "al": "Upper Intermediate+ (Proficient if English FAL)",
+        "ql": "Upper Intermediate+ (Proficient if English FAL)"
+      },
+      "source_page": 28
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc(Eng) Civil",
+      "score_max": 600,
+      "band_a": 500,
+      "band_b_wps": 480,
+      "band_c": 420,
+      "subjects": {
+        "mathematics": 80,
+        "physical_sciences": 75
+      },
+      "nbt": "write only, not counted",
+      "source_page": 35
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc(Eng) Chemical",
+      "score_max": 600,
+      "band_a": 500,
+      "band_b_wps": 480,
+      "band_c": 420,
+      "subjects": {
+        "mathematics": 80,
+        "physical_sciences": {
+          "a": 75,
+          "b": 70,
+          "c": 70
+        }
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc(Eng) Mechanical / Mechanical & Mechatronic",
+      "score_max": 600,
+      "band_a": 500,
+      "band_b_wps": 480,
+      "band_c": 420,
+      "subjects": {
+        "mathematics": 80,
+        "physical_sciences": 75
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc(Eng) Electrical / Electrical & Computer / Mechatronics",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 420,
+      "band_c": 390,
+      "subjects": {
+        "mathematics": 65,
+        "physical_sciences": 55
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc Construction Studies",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 420,
+      "band_c": 390,
+      "subjects": {
+        "mathematics": 65,
+        "physical_sciences": {
+          "a": 60,
+          "b": 55,
+          "c": 55
+        }
+      },
+      "nbt": "write only, not counted",
+      "source_page": 35
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc Property Studies",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 420,
+      "band_c": 390,
+      "subjects": {
+        "mathematics": 65
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "ebe",
+      "name": "Bachelor of Architectural Studies",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 408,
+      "band_c": 348,
+      "subjects": {
+        "mathematics": 50,
+        "english": 50
+      },
+      "additional": {
+        "portfolio": {
+          "a": 75,
+          "b": 68,
+          "c": 50
+        }
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "ebe",
+      "name": "BSc Geomatics",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 420,
+      "band_c": 390,
+      "subjects": {
+        "mathematics": {
+          "a": 75,
+          "b": 65,
+          "c": 65
+        },
+        "physical_sciences": {
+          "a": 70,
+          "b": 60,
+          "c": 60
+        }
+      },
+      "nbt": "write only, not counted",
+      "source_page": 36
+    },
+    {
+      "faculty": "law",
+      "name": "LLB undergraduate (4yr)",
+      "score_max": 600,
+      "band_a": 500,
+      "band_b_wps": 500,
+      "band_c": 470,
+      "international_fps": 510,
+      "subjects": {},
+      "nbt": {
+        "al": "Proficient",
+        "ql": "Intermediate+ (Proficient for Band C)"
+      },
+      "additional": "Max 10 international applicants",
+      "source_page": 62
+    },
+    {
+      "faculty": "science",
+      "name": "BSc",
+      "score_max": 800,
+      "band_a": 660,
+      "band_b_wps": 640,
+      "band_c": 550,
+      "subjects": {
+        "mathematics": 70,
+        "physical_sciences": 60
+      },
+      "nbt": "write only, placement into EDP",
+      "source_page": 69
+    },
+    {
+      "faculty": "health",
+      "name": "MBChB",
+      "score_max": 900,
+      "wps_max": 1080,
+      "band_a": 810,
+      "band_b_wps": 807,
+      "band_c": 644,
+      "subjects": {
+        "mathematics": 70,
+        "physical_sciences": 70,
+        "english": 65,
+        "next_three_best_each": 70
+      },
+      "aps_subminimum": 450,
+      "nbt": {
+        "a": "Proficient AL/QL/MAT",
+        "b_c": {
+          "al": "Intermediate+",
+          "ql": "Intermediate+",
+          "mat": "Intermediate+"
+        }
+      },
+      "source_page": 43
+    },
+    {
+      "faculty": "health",
+      "name": "BSc Physiotherapy",
+      "score_max": 900,
+      "wps_max": 1080,
+      "band_a": 730,
+      "band_b_wps": 797,
+      "band_c": {
+        "redress_1": 580,
+        "redress_2": 610,
+        "redress_3_4": 680
+      },
+      "subjects": {
+        "mathematics": 60,
+        "physical_or_life_sciences": 65,
+        "english": 65,
+        "next_three_best_each": 60
+      },
+      "aps_subminimum": 360,
+      "nbt": {
+        "al": "Intermediate+",
+        "ql": "Intermediate+",
+        "mat": "Intermediate+"
+      },
+      "source_page": 43
+    },
+    {
+      "faculty": "health",
+      "name": "BSc Occupational Therapy",
+      "score_max": 900,
+      "wps_max": 1080,
+      "band_a": 730,
+      "band_b_wps": 782,
+      "band_c": {
+        "redress_1": 565,
+        "redress_2": 580,
+        "redress_3_4": 670
+      },
+      "subjects": {
+        "mathematics": 60,
+        "physical_or_life_sciences": 65,
+        "english": 65,
+        "next_three_best_each": 60
+      },
+      "aps_subminimum": 340,
+      "nbt": {
+        "al": "Intermediate+",
+        "ql": "Intermediate+",
+        "mat": "Intermediate+"
+      },
+      "additional": "Maths Lit 70% alternative; if >75% exempt NBT MAT, equivalence = QL score - 20",
+      "source_page": 44
+    },
+    {
+      "faculty": "health",
+      "name": "BSc Audiology",
+      "score_max": 900,
+      "wps_max": 1080,
+      "band_a": 720,
+      "band_b_wps": 710,
+      "band_c": {
+        "redress_1": 550,
+        "redress_2": 565,
+        "redress_3_4": 610
+      },
+      "subjects": {
+        "mathematics": 60,
+        "physical_or_life_sciences": 65,
+        "english": 65,
+        "next_three_best_each": 60
+      },
+      "aps_subminimum": 340,
+      "nbt": {
+        "al": "Intermediate+",
+        "ql": "Intermediate+",
+        "mat": "Intermediate+"
+      },
+      "additional": "Maths Lit 70% alternative; if >75% exempt NBT MAT, equivalence = QL score - 20",
+      "source_page": 44
+    },
+    {
+      "faculty": "health",
+      "name": "BSc Speech-Language Pathology",
+      "score_max": 900,
+      "wps_max": 1080,
+      "band_a": 715,
+      "band_b_wps": 670,
+      "band_c": {
+        "redress_1": 510,
+        "redress_2": 515,
+        "redress_3_4": 600
+      },
+      "subjects": {
+        "mathematics": 60,
+        "physical_or_life_sciences": 65,
+        "english": 65,
+        "next_three_best_each": 60
+      },
+      "aps_subminimum": 340,
+      "nbt": {
+        "al": "Intermediate+",
+        "ql": "Intermediate+",
+        "mat": "Intermediate+"
+      },
+      "additional": "Maths Lit 70% alternative; if >75% exempt NBT MAT, equivalence = QL score - 20",
+      "source_page": 45
+    },
+    {
+      "faculty": "humanities",
+      "name": "BA / BSocSc",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 450,
+      "band_c": 380,
+      "subjects": {
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "a": "AL Proficient",
+        "b": "AL Upper Intermediate+",
+        "c": "AL Intermediate+"
+      },
+      "source_page": 55
+    },
+    {
+      "faculty": "humanities",
+      "name": "BSocSc PPE",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": null,
+      "band_c": null,
+      "subjects": {
+        "mathematics": 60,
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "a": "AL Proficient, QL Upper Intermediate+"
+      },
+      "additional": "Minimum FPS 450 stated; Band B/C not in text extraction, verify",
+      "source_page": 55
+    },
+    {
+      "faculty": "humanities",
+      "name": "Bachelor of Social Work",
+      "score_max": 600,
+      "band_a": 450,
+      "band_b_wps": 450,
+      "band_c": 380,
+      "subjects": {
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "a": "AL Proficient",
+        "b": "AL Upper Intermediate+",
+        "c": "AL Intermediate+"
+      },
+      "additional": "Possible admissions interview",
+      "source_page": 55
+    },
+    {
+      "faculty": "humanities",
+      "name": "BA Fine Art",
+      "score_max": 600,
+      "band_c": 380,
+      "subjects": {
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "al": "Intermediate+"
+      },
+      "additional": "Portfolio is leading indicator; below-minimum exceptional portfolio may be considered",
+      "source_page": 55
+    },
+    {
+      "faculty": "humanities",
+      "name": "BA Theatre & Performance",
+      "score_max": 600,
+      "band_c": 380,
+      "subjects": {
+        "english_hl": 50,
+        "english_fal": 60
+      },
+      "nbt": {
+        "al": "Intermediate+"
+      },
+      "additional": "Audition is leading indicator",
+      "source_page": 55
+    },
+    {
+      "faculty": "humanities",
+      "name": "Bachelor of Music",
+      "score_max": 600,
+      "band_c": 380,
+      "subjects": {
+        "english_hl": 50,
+        "english_fal": 60,
+        "nsc_music": 60
+      },
+      "nbt": {
+        "al": "Intermediate+"
+      },
+      "additional": "Audition, interview, music theory test; Unisa Theory Gr V+, Practical Gr VII+",
+      "source_page": 56
+    }
+  ]
+}
