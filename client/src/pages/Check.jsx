@@ -69,6 +69,12 @@ const subjects = [
   "Other",
 ];
 
+const groupKey = (c) =>
+  `${c.canonical_field}|${c.qualification_level}|${c.is_extended}`;
+
+const groupLabel = (g) =>
+  `${g.canonical_field} · ${g.qualification_level}${g.is_extended ? " (Extended)" : ""}`;
+
 export default function Check() {
   const [step, setStep] = useState(1);
   const [rows, setRows] = useState(
@@ -76,7 +82,7 @@ export default function Check() {
   );
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState("");
-  const [courseName, setCourseName] = useState("");
+  const [selectedKey, setSelectedKey] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -92,29 +98,54 @@ export default function Check() {
   const grouped = useMemo(() => {
     const map = {};
     courses.forEach((c) => {
-      (map[c.name] ||= []).push(c);
+      const key = groupKey(c);
+      (map[key] ||= {
+        key,
+        canonical_field: c.canonical_field,
+        qualification_level: c.qualification_level,
+        is_extended: c.is_extended,
+        list: [],
+      }).list.push(c);
     });
-    return Object.entries(map)
-      .map(([name, list]) => ({
-        name,
-        list,
-        minAps: Math.min(...list.map((c) => c.min_aps)),
+    return Object.values(map)
+      .map((g) => ({
+        ...g,
+        minAps: Math.min(...g.list.map((c) => c.min_aps)),
+        uniCount: new Set(g.list.map((c) => c.university_id ?? c.university_name)).size,
       }))
       .filter((g) =>
-        `${g.name} ${g.list.map((c) => c.university_name).join(" ")}`
+        `${g.canonical_field} ${g.qualification_level} ${g.list
+          .map((c) => `${c.name} ${c.university_name}`)
+          .join(" ")}`
           .toLowerCase()
           .includes(search.toLowerCase()),
       )
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(
+        (a, b) =>
+          a.canonical_field.localeCompare(b.canonical_field) ||
+          a.qualification_level.localeCompare(b.qualification_level) ||
+          a.is_extended - b.is_extended,
+      );
   }, [courses, search]);
+
+  const selectedGroup = grouped.find((g) => g.key === selectedKey);
 
   const aps = results[0]?.aps;
   const qualifies = results.filter((r) => r.qualifies);
+  const uniOf = (r) => r.course.university_id ?? r.course.university_name;
+  const uniTotal = new Set(results.map(uniOf)).size;
+  const uniQualifies = new Set(qualifies.map(uniOf)).size;
   const notYet = results.filter((r) => !r.qualifies);
 
   function update(i, key, val) {
-    setRows((prev) => prev.map((r, n) => (n === i ? { ...r, [key]: val } : r)));
+    const clean = key === "mark" ? val.replace(/\D/g, "").slice(0, 3) : val;
+    setRows((prev) =>
+      prev.map((r, n) => (n === i ? { ...r, [key]: clean } : r)),
+    );
+    if (error) setError("");
   }
+
+  const chosen = new Set(rows.map((r) => r.name).filter(Boolean));
   function addRow() {
     if (rows.length < 12) setRows((prev) => [...prev, { name: "", mark: "" }]);
   }
@@ -123,33 +154,31 @@ export default function Check() {
   }
 
   function next() {
-    if (
-      rows.some(
-        (r) =>
-          !r.name ||
-          r.mark === "" ||
-          Number(r.mark) < 0 ||
-          Number(r.mark) > 100,
-      )
-    )
-      return setError(
-        "Please enter a subject and a mark from 0 to 100 for each row.",
-      );
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r.name)
+        return setError(`Row ${i + 1}: please choose a subject.`);
+      if (!/^\d{1,3}$/.test(r.mark) || Number(r.mark) > 100)
+        return setError(
+          `Row ${i + 1} (${r.name}): enter a whole-number mark from 0 to 100, digits only.`,
+        );
+    }
     const names = rows.map((r) => r.name.trim().toLowerCase());
-    if (new Set(names).size !== names.length)
+    const dup = names.find((n, i) => names.indexOf(n) !== i);
+    if (dup)
       return setError(
-        "You entered the same subject twice. Please remove the duplicate.",
+        `You entered ${rows[names.indexOf(dup)].name} twice. Each subject can only be entered once.`,
       );
     setError("");
     setStep(2);
   }
 
   async function submit() {
-    if (!courseName) return setError("Choose your dream course first.");
+    if (!selectedGroup) return setError("Choose your dream course first.");
     setLoading(true);
     setError("");
     try {
-      const list = courses.filter((c) => c.name === courseName);
+      const list = selectedGroup.list;
       const subjectsPayload = rows.map((r) => ({
         name: r.name,
         mark: Number(r.mark),
@@ -182,7 +211,7 @@ export default function Check() {
       <div className="card" style={{ padding: 16, marginBottom: 12 }}>
         <h3>{r.course.university_name}</h3>
         <p className="muted">
-          {courseName} · Your APS {r.aps} vs Required {r.required_aps}
+          {r.course.name} · Your APS {r.aps} vs Required {r.required_aps}
         </p>
         {r.reasons?.length > 0 && (
           <ul>
@@ -250,6 +279,10 @@ export default function Check() {
               you did extra subjects. Life Orientation is excluded from APS,
               your best 6 count.
             </p>
+            <p className="muted">
+              Marks must be whole numbers from 0 to 100 (digits only, no % sign
+              or letters). Each subject can be chosen only once.
+            </p>
             <div className="subject-list">
               {rows.map((r, i) => (
                 <div className="subject-row" key={i}>
@@ -261,17 +294,26 @@ export default function Check() {
                     >
                       <option value="">Choose subject</option>
                       {subjects.map((s) => (
-                        <option key={s}>{s}</option>
+                        <option
+                          key={s}
+                          value={s}
+                          disabled={s !== r.name && chosen.has(s)}
+                        >
+                          {s}
+                          {s !== r.name && chosen.has(s) ? " (already chosen)" : ""}
+                        </option>
                       ))}
                     </select>
                   </label>
                   <label>
                     <span>Mark (%)</span>
                     <input
-                      type="number"
-                      min="0"
-                      max="100"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="off"
                       placeholder="e.g. 65"
+                      aria-label={`Mark for subject ${i + 1}, 0 to 100`}
                       value={r.mark}
                       onChange={(e) => update(i, "mark", e.target.value)}
                     />
@@ -316,19 +358,21 @@ export default function Check() {
             <div className="course-select">
               {grouped.map((g) => (
                 <button
-                  key={g.name}
+                  key={g.key}
                   className={
-                    courseName === g.name
+                    selectedKey === g.key
                       ? "course-option selected"
                       : "course-option"
                   }
-                  onClick={() => setCourseName(g.name)}
+                  onClick={() => setSelectedKey(g.key)}
                 >
                   <span>
-                    <b>{g.name}</b>
+                    <b>{g.canonical_field}</b>
                     <small>
-                      {g.list.length} universit
-                      {g.list.length === 1 ? "y" : "ies"} · APS {g.minAps}+
+                      {g.qualification_level}
+                      {g.is_extended ? " (Extended)" : ""} · {g.uniCount}{" "}
+                      universit{g.uniCount === 1 ? "y" : "ies"} · APS{" "}
+                      {g.minAps}+
                     </small>
                   </span>
                   <span className="radio-dot" />
@@ -369,7 +413,7 @@ export default function Check() {
               </h2>
               <p>
                 {qualifies.length
-                  ? `You qualify for ${courseName} at ${qualifies.length} of ${results.length} universities. Your APS is ${aps}.`
+                  ? `You qualify for ${selectedGroup ? groupLabel(selectedGroup) : ""} at ${uniQualifies} of ${uniTotal} universit${uniTotal === 1 ? "y" : "ies"}. Your APS is ${aps}.`
                   : `That’s okay. Your APS is ${aps}. Let’s look at alternatives.`}
               </p>
             </div>

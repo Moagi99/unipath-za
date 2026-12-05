@@ -9,11 +9,19 @@ router.post("/", async (req, res, next) => {
       return res
         .status(400)
         .json({ error: "Please provide subjects and a dreamCourseId." });
+    if (subjects.length < 6 || subjects.length > 12)
+      return res
+        .status(400)
+        .json({ error: "Please enter between 6 and 12 subjects." });
     if (
       subjects.some(
         (s) =>
-          !s.name ||
-          !Number.isFinite(Number(s.mark)) ||
+          typeof s.name !== "string" ||
+          !s.name.trim() ||
+          s.name.trim().length > 80 ||
+          !Number.isInteger(Number(s.mark)) ||
+          String(s.mark).trim() === "" ||
+          /[^0-9]/.test(String(s.mark).trim()) ||
           Number(s.mark) < 0 ||
           Number(s.mark) > 100,
       )
@@ -21,7 +29,7 @@ router.post("/", async (req, res, next) => {
       return res
         .status(400)
         .json({
-          error: "Each subject needs a name and a mark between 0 and 100.",
+          error: "Each subject needs a name and a whole-number mark between 0 and 100.",
         });
     const names = subjects.map((s) => String(s.name).trim().toLowerCase());
     if (new Set(names).size !== names.length)
