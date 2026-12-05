@@ -16,3 +16,9 @@ data/**/uct-raw.txt
 data/**/uct-prospectus-*.txt
 data/**/uct-prospectus-*.pdf
 data/**/uct-admissions.txt
+*.html
+links.txt
+batch2.sql
+course_names.csv
+other_levels.csv
+sitemap.xml
