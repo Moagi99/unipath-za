@@ -112,15 +112,13 @@ export const api = {
       .sort((a, b) => b.min_aps - a.min_aps);
   },
 
-  bursaries: async (open = false) => {
-    let q = supabase
-      .from("bursaries")
-      .select("*")
-      .order("is_open", { ascending: false })
-      .order("name");
-    if (open) q = q.eq("is_open", true);
-    const { data, error } = await q;
-    if (error) throw error;
-    return data;
-  },
+  bursaries: async () => {
+  const { data, error } = await supabase
+    .from("bursaries")
+    .select("*")
+    .order("closing_date", { ascending: true, nullsFirst: false })
+    .order("name");
+  if (error) throw error;
+  return data;
+},
 };
