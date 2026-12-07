@@ -1066,3 +1066,7 @@ img {
     flex: 1 1 100%;
   }
 }
+
+.result-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; }
+.result-table th, .result-table td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+.result-table th { font-weight: 600; }

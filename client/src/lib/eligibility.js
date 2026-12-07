@@ -89,7 +89,6 @@ export function calculateAPS(subjects = []) {
   return points.slice(0, 6).reduce((sum, n) => sum + n, 0);
 }
 
-
 function uctScore(subjects, course) {
   const rules = course.aps_rules || {};
   const best = new Map();
@@ -144,21 +143,32 @@ export function checkCourse(subjects, course) {
   const aps = calculateAPS(subjects);
   const reasons = [];
   const missing_subjects = [];
+  const breakdown = [];
 
   const rules = course.aps_rules || {};
-  const isUct = rules.system === "uct_fps";
+  const isUct = !Array.isArray(rules) && rules.system === "uct_fps";
   let fps = null;
   let band = null;
+  let requiredAps = Number(course.min_aps);
 
   if (isUct) {
     const score = uctScore(subjects, course);
     fps = score.fps;
     if (rules.score_max === 900) {
       const sub = Number(rules.aps_subminimum);
-      if (Number.isFinite(sub) && sub > 0 && score.aps600 < sub) {
-        reasons.push(
-          `Your UCT APS is ${score.aps600}/600. This course needs at least ${sub}, plus NBT scores.`,
-        );
+      if (Number.isFinite(sub) && sub > 0) {
+        breakdown.push({
+          requirement: "UCT APS (out of 600)",
+          your_result: String(score.aps600),
+          minimum: String(sub),
+          met: score.aps600 >= sub,
+          status: score.aps600 >= sub ? "Meets minimum" : `${sub - score.aps600} points short`,
+        });
+        if (score.aps600 < sub) {
+          reasons.push(
+            `Your UCT APS is ${score.aps600}/600. This course needs at least ${sub}, plus NBT scores.`,
+          );
+        }
       }
       band = "NBT required";
     } else {
@@ -169,17 +179,50 @@ export function checkCourse(subjects, course) {
           : threshold != null && fps >= threshold
             ? "B/C possible"
             : "Below bands";
-      if (threshold != null && fps < threshold) {
-        reasons.push(
-          `Your UCT score is ${fps}/${rules.score_max}. Entry bands for this course start at ${threshold}.`,
-        );
+      if (threshold != null) {
+        breakdown.push({
+          requirement: `UCT score (out of ${rules.score_max})`,
+          your_result: String(fps),
+          minimum: String(threshold),
+          met: fps >= threshold,
+          status: fps >= threshold ? "Meets minimum" : `${threshold - fps} points short`,
+        });
+        if (fps < threshold) {
+          reasons.push(
+            `Your UCT score is ${fps}/${rules.score_max}. Entry bands for this course start at ${threshold}.`,
+          );
+        }
       }
     }
-  } else if (aps < Number(course.min_aps)) {
-    reasons.push(
-      `Your APS is ${aps}. This course needs at least ${course.min_aps}.`,
-    );
+  } else {
+    if (Array.isArray(rules) && rules.length) {
+      const matched = rules.find(
+        (r) => r.when_subject && findSubject(subjects, r.when_subject),
+      );
+      const fallback = rules.find((r) => !r.when_subject);
+      requiredAps = Number((matched || fallback || rules[0]).min_aps);
+    }
+    breakdown.push({
+      requirement: "Admission Point Score (APS)",
+      your_result: String(aps),
+      minimum: String(requiredAps),
+      met: aps >= requiredAps,
+      status:
+        aps >= requiredAps
+          ? "Meets minimum"
+          : `${requiredAps - aps} point${requiredAps - aps === 1 ? "" : "s"} short`,
+    });
+    if (aps < requiredAps) {
+      reasons.push(
+        `Your APS is ${aps}. This course needs at least ${requiredAps}.`,
+      );
+    }
   }
+
+  const minOf = (opt) =>
+    opt.min_mark != null
+      ? Number(opt.min_mark)
+      : minMarkForLevel(Number(opt.min_level) || 0);
 
   const groups = Array.isArray(course.subject_requirements)
     ? course.subject_requirements
@@ -188,27 +231,49 @@ export function checkCourse(subjects, course) {
   if (groups.length > 0) {
     for (const group of groups) {
       const options = Array.isArray(group.any_of) ? group.any_of : [];
-
-      const passed = options.some((opt) => {
+      const evaluated = options.map((opt) => {
         const found = findSubject(subjects, opt.subject);
-        if (!found) return false;
-        const min =
-          opt.min_mark != null
-            ? Number(opt.min_mark)
-            : minMarkForLevel(Number(opt.min_level) || 0);
-        return Number(found.mark) >= min;
+        return {
+          opt,
+          min: minOf(opt),
+          mark: found ? Number(found.mark) : null,
+        };
       });
+      const passed = evaluated.find((e) => e.mark != null && e.mark >= e.min);
+      const entered = evaluated.filter((e) => e.mark != null);
+      const label = options
+        .map((o) => `${o.subject} ${minOf(o)}%+`)
+        .join(" or ");
 
-      if (!passed) {
-        const label = options
-          .map((o) => {
-            const min =
-              o.min_mark != null
-                ? Number(o.min_mark)
-                : minMarkForLevel(Number(o.min_level) || 0);
-            return `${o.subject} ${min}%+`;
-          })
-          .join(" or ");
+      if (passed) {
+        breakdown.push({
+          requirement: passed.opt.subject,
+          your_result: `${passed.mark}%`,
+          minimum: `${passed.min}%`,
+          met: true,
+          status: "Meets minimum",
+        });
+      } else if (entered.length) {
+        const closest = entered.sort(
+          (a, b) => a.min - a.mark - (b.min - b.mark),
+        )[0];
+        breakdown.push({
+          requirement: options.map((o) => o.subject).join(" or "),
+          your_result: `${closest.mark}% (${closest.opt.subject})`,
+          minimum: `${closest.min}%`,
+          met: false,
+          status: `${closest.min - closest.mark} percentage points short`,
+        });
+        reasons.push(`You need ${label}.`);
+        missing_subjects.push(options.map((o) => o.subject).join(" / "));
+      } else {
+        breakdown.push({
+          requirement: options.map((o) => o.subject).join(" or "),
+          your_result: "Not entered",
+          minimum: options.map((o) => `${minOf(o)}%`).join(" or "),
+          met: false,
+          status: "Subject not entered",
+        });
         reasons.push(`You need ${label}.`);
         missing_subjects.push(options.map((o) => o.subject).join(" / "));
       }
@@ -221,29 +286,47 @@ export function checkCourse(subjects, course) {
     for (const req of reqs) {
       const name = norm(req.subject);
       const min = Number(req.min_mark) || 0;
-
       const found = findSubject(subjects, req.subject);
 
-      if (name === "mathematics" && !found) {
-        const ml = findSubject(subjects, "mathematical literacy");
-
-        if (ml) {
-          reasons.push(
-            `Maths Literacy does not replace Mathematics for this course. You need ${min}% in Mathematics.`,
-          );
-          missing_subjects.push("Mathematics");
-          continue;
-        }
+      if (
+        name === "mathematics" &&
+        !found &&
+        findSubject(subjects, "mathematical literacy")
+      ) {
+        breakdown.push({
+          requirement: "Mathematics",
+          your_result: "Maths Literacy entered",
+          minimum: `${min}%`,
+          met: false,
+          status: "Maths Literacy not accepted",
+        });
+        reasons.push(
+          `Maths Literacy does not replace Mathematics for this course. You need ${min}% in Mathematics.`,
+        );
+        missing_subjects.push("Mathematics");
+        continue;
       }
 
-      if (!found || Number(found.mark) < min) {
-        const actual = found ? Number(found.mark) : null;
+      const mark = found ? Number(found.mark) : null;
+      breakdown.push({
+        requirement: req.subject,
+        your_result: mark == null ? "Not entered" : `${mark}%`,
+        minimum: `${min}%`,
+        met: mark != null && mark >= min,
+        status:
+          mark == null
+            ? "Subject not entered"
+            : mark >= min
+              ? "Meets minimum"
+              : `${min - mark} percentage points short`,
+      });
 
-        const message = found
-          ? `You need ${min}% in ${req.subject}; you have ${actual}%.`
-          : `You need ${min}% in ${req.subject}, but it was not entered.`;
-
-        reasons.push(message);
+      if (mark == null || mark < min) {
+        reasons.push(
+          found
+            ? `You need ${min}% in ${req.subject}; you have ${mark}%.`
+            : `You need ${min}% in ${req.subject}, but it was not entered.`,
+        );
         missing_subjects.push(req.subject);
       }
     }
@@ -253,12 +336,25 @@ export function checkCourse(subjects, course) {
       !reqs.some((r) => norm(r.subject) === "mathematics")
     ) {
       const math = findSubject(subjects, "mathematics");
-
       if (!math) {
+        breakdown.push({
+          requirement: "Mathematics",
+          your_result: "Not entered",
+          minimum: "Required",
+          met: false,
+          status: "Maths Literacy not accepted",
+        });
         reasons.push(
           "This course requires Mathematics. Maths Literacy is not accepted.",
         );
       } else if (Number(math.mark) < 30) {
+        breakdown.push({
+          requirement: "Mathematics",
+          your_result: `${math.mark}%`,
+          minimum: "30%",
+          met: false,
+          status: `${30 - Number(math.mark)} percentage points short`,
+        });
         reasons.push(
           `This course requires Mathematics; your mark is ${math.mark}%.`,
         );
@@ -271,7 +367,8 @@ export function checkCourse(subjects, course) {
     aps,
     fps,
     band,
-    required_aps: Number(course.min_aps),
+    required_aps: requiredAps,
+    breakdown,
     reasons,
     missing_subjects: [...new Set(missing_subjects)],
   };

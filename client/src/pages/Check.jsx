@@ -207,18 +207,75 @@ export default function Check() {
   }
 
   function ResultCard({ r }) {
+    const rows = r.breakdown || [];
+    const unmet = rows.filter((x) => !x.met).length;
+    const checked = r.course.data_verified_at
+      ? new Date(r.course.data_verified_at).toLocaleDateString("en-ZA", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : null;
     return (
       <div className="card" style={{ padding: 16, marginBottom: 12 }}>
         <h3>{r.course.university_name}</h3>
-        <p className="muted">
-          {r.course.name} · Your APS {r.aps} vs Required {r.required_aps}
+        <p className="muted">{r.course.name}</p>
+        <p>
+          <b>Result:</b>{" "}
+          {unmet === 0
+            ? "You meet the minimum requirements"
+            : unmet === 1
+              ? "One requirement still to meet"
+              : `${unmet} requirements still to meet`}
         </p>
-        {r.reasons?.length > 0 && (
-          <ul>
-            {r.reasons.map((x, i) => (
-              <li key={i}>{x}</li>
-            ))}
-          </ul>
+        {rows.length > 0 && (
+          <div style={{ overflowX: "auto" }}>
+            <table className="result-table">
+              <thead>
+                <tr>
+                  <th>Requirement</th>
+                  <th>Your result</th>
+                  <th>Minimum</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((x, i) => (
+                  <tr key={i}>
+                    <td>{x.requirement}</td>
+                    <td>{x.your_result}</td>
+                    <td>{x.minimum}</td>
+                    <td>{x.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="muted">
+          <b>Your next step:</b>{" "}
+          {unmet === 0
+            ? "Check the official prospectus for closing dates and selection criteria, then apply."
+            : "Explore similar courses that match your marks, or check the official prospectus for alternative entry routes."}
+        </p>
+        {(r.course.data_source_year || checked) && (
+          <p className="muted">
+            {r.course.data_source_year &&
+              `${r.course.data_source_year} intake · `}
+            {r.course.prospectus_url ? (
+              <a
+                href={r.course.prospectus_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Source: {r.course.data_source_year} prospectus
+              </a>
+            ) : (
+              r.course.data_source_year &&
+              `Source: ${r.course.data_source_year} prospectus`
+            )}
+            {checked && ` · checked ${checked}`}
+          </p>
         )}
         <div className="result-actions">
           {r.course.application_url && (
