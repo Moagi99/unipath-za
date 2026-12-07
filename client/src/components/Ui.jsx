@@ -25,6 +25,13 @@ export function CourseCard({ course }) {
         {course.description ||
           "Explore this qualification and check the official admission requirements."}
       </p>
+      {(course.data_source_year || course.data_verified_at) && (
+        <p className="muted source-line">
+          Source: {course.data_source_year ? `${course.data_source_year} prospectus` : "official prospectus"}
+          {course.data_verified_at &&
+            ` · checked ${new Date(course.data_verified_at).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}`}
+        </p>
+      )}
       <div className="card-actions">
         {course.application_url && (
           <a

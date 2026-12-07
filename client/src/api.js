@@ -15,7 +15,7 @@ export const api = {
     let q = supabase
       .from("courses")
       .select(
-        "*, universities(name, website_url, prospectus_url, application_url)",
+        "*, universities(name, website_url, prospectus_url, application_url, data_source_year, data_verified_at)",
       )
       .order("min_aps")
       .order("name");
@@ -31,6 +31,8 @@ export const api = {
       website_url: c.universities?.website_url,
       prospectus_url: c.universities?.prospectus_url,
       application_url: c.universities?.application_url,
+      data_source_year: c.universities?.data_source_year,
+      data_verified_at: c.universities?.data_verified_at,
     }));
   },
 
@@ -38,7 +40,7 @@ export const api = {
     const { data, error } = await supabase
       .from("courses")
       .select(
-        "*, universities(name, website_url, prospectus_url, application_url)",
+        "*, universities(name, website_url, prospectus_url, application_url, data_source_year, data_verified_at)",
       )
       .eq("id", id)
       .single();
@@ -49,6 +51,8 @@ export const api = {
       website_url: data.universities?.website_url,
       prospectus_url: data.universities?.prospectus_url,
       application_url: data.universities?.application_url,
+      data_source_year: data.universities?.data_source_year,
+      data_verified_at: data.universities?.data_verified_at,
     };
   },
 
@@ -75,6 +79,8 @@ export const api = {
         website_url: course.website_url,
         prospectus_url: course.prospectus_url,
         application_url: course.application_url,
+        data_source_year: course.data_source_year,
+        data_verified_at: course.data_verified_at,
       },
     };
   },
@@ -84,7 +90,7 @@ export const api = {
     const { data, error } = await supabase
       .from("courses")
       .select(
-        "*, universities(name, website_url, prospectus_url, application_url)",
+        "*, universities(name, website_url, prospectus_url, application_url, data_source_year, data_verified_at)",
       )
       .lte("min_aps", finalAps)
       .order("min_aps", { ascending: false })
@@ -96,6 +102,8 @@ export const api = {
       website_url: c.universities?.website_url,
       prospectus_url: c.universities?.prospectus_url,
       application_url: c.universities?.application_url,
+      data_source_year: c.universities?.data_source_year,
+      data_verified_at: c.universities?.data_verified_at,
     }));
     return flat
       .filter(
