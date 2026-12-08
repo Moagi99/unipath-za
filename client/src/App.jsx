@@ -8,6 +8,7 @@ import Upgrade from "./pages/Upgrade.jsx";
 import Bursaries from "./pages/Bursaries.jsx";
 import Universities from "./pages/Universities.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Feedback from "./pages/Feedback.jsx";
 export default function App() {
   return (
     <Layout>
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/upgrade" element={<Upgrade />} />
         <Route path="/bursaries" element={<Bursaries />} />
         <Route path="/universities" element={<Universities />} />
+        <Route path="/feedback" element={<Feedback />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

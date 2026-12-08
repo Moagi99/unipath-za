@@ -1,5 +1,6 @@
 import { supabase } from "./lib/supabase.js";
 import { checkCourse, calculateAPS } from "./lib/eligibility.js";
+import { getDeviceId } from "./device.js";
 
 export const api = {
   universities: async () => {
@@ -60,17 +61,20 @@ export const api = {
     const course = await api.course(dreamCourseId);
     const result = checkCourse(subjects, course);
     // Save check (fire-and-forget, don't block UI if RLS fails)
-    await supabase
+    const ticketId = crypto.randomUUID();
+    const { error: ticketError } = await supabase
       .from("learner_checks")
       .insert({
+        id: ticketId,
+        device_id: getDeviceId(),
         subjects,
         aps: result.aps,
         dream_course_id: course.id,
         result: JSON.stringify(result),
-      })
-      .then(() => {});
+      });
     return {
       ...result,
+      resultId: ticketError ? null : ticketId,
       course: {
         id: course.id,
         name: course.name,
@@ -110,6 +114,14 @@ export const api = {
         (c) => subjects.length === 0 || checkCourse(subjects, c).qualifies,
       )
       .sort((a, b) => b.min_aps - a.min_aps);
+  },
+
+  feedback: async (payload) => {
+    const { error } = await supabase.from("feedback").insert({
+      device_id: getDeviceId(),
+      ...payload,
+    });
+    if (error) throw error;
   },
 
   bursaries: async () => {

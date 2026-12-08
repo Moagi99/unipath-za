@@ -7,6 +7,7 @@ const links = [
   ["Courses", "/recommendations"],
   ["Universities", "/universities"],
   ["Bursaries", "/bursaries"],
+  ["Feedback", "/feedback"],
 ];
 
 export default function Layout({ children }) {
@@ -61,7 +62,7 @@ export default function Layout({ children }) {
           </Link>
           <p>
             Always verify requirements on official university website - data
-            based on 2026 prospectuses.
+            based on official prospectuses. <Link to="/feedback">Give feedback</Link>
           </p>
           <small>
             Made to help you plan your next step. Course admission is decided by
