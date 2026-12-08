@@ -22,3 +22,12 @@ batch2.sql
 course_names.csv
 other_levels.csv
 sitemap.xml
+*_prospectus.pdf
+*_prospectus.txt
+up_*.pdf
+up_*.txt
+uj_*.txt
+uct.txt
+wits.txt
+uj2027.*
+*.pdf:Zone.Identifier
