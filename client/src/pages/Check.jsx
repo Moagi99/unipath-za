@@ -507,6 +507,18 @@ export default function Check() {
                 See courses I qualify for <ArrowRight size={17} />
               </Button>
             )}
+            <div className="result-actions">
+              <Button
+                variant="light"
+                onClick={() =>
+                  navigate("/feedback", {
+                    state: { resultId: results[0]?.resultId ?? null, page: "check" },
+                  })
+                }
+              >
+                Was this result helpful? Give feedback
+              </Button>
+            </div>
             <button
               className="text-button"
               onClick={() => {
