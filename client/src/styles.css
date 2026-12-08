@@ -271,3 +271,4 @@ img { max-width: 100%; height: auto; }
 .feedback-thanks h1{font:800 38px Manrope;margin:0}
 .feedback-thanks p{color:#77768d;line-height:1.7;max-width:480px;margin:0}
 @media(max-width:600px){.feedback-form input,.feedback-form select,.feedback-form textarea{font-size:16px}.feedback-thanks{padding:36px 20px}}
+.status-closing-soon{font-size:10px;font-weight:800;border-radius:20px;padding:7px 10px;background:#fff3e0;color:#b26a00}
