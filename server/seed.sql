@@ -1,7 +1,7 @@
 -- Demo data based on typical admission pathways; confirm every programme's current prospectus.
 INSERT INTO universities(id,name,province,website_url,prospectus_url,application_url) VALUES
 ('10000000-0000-4000-8000-000000000001','University of Johannesburg (UJ)','Gauteng','https://www.uj.ac.za/','https://www.uj.ac.za/admission-aid/','https://www.uj.ac.za/admission-aid/'),
-('10000000-0000-4000-8000-000000000002','University of Pretoria (UP)','Gauteng','https://www.up.ac.za/','https://www.up.ac.za/yearbooks','https://www.up.ac.za/online-application'),
+('10000000-0000-4000-8000-000000000002','University of Pretoria (UP)','Gauteng','https://www.up.ac.za/','https://www.up.ac.za/students/faculty-brochures-2026','https://www.up.ac.za/online-application'),
 ('10000000-0000-4000-8000-000000000003','University of the Witwatersrand (Wits)','Gauteng','https://www.wits.ac.za/','https://www.wits.ac.za/study-at-wits/','https://www.wits.ac.za/applications/'),
 ('10000000-0000-4000-8000-000000000004','Tshwane University of Technology (TUT)','Gauteng','https://www.tut.ac.za/','https://www.tut.ac.za/','https://www.tut.ac.za/'),
 ('10000000-0000-4000-8000-000000000005','University of South Africa (UNISA)','National / Distance','https://www.unisa.ac.za/','https://www.unisa.ac.za/sites/corporate/default/Apply-for-admission','https://www.unisa.ac.za/sites/corporate/default/Apply-for-admission'),
