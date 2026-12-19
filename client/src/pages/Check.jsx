@@ -208,96 +208,39 @@ export default function Check() {
 
   function ResultCard({ r }) {
     const rows = r.breakdown || [];
-    const unmet = rows.filter((x) => !x.met).length;
+    const unmet = rows.filter((x) => !x.met);
     const checked = r.course.data_verified_at
-      ? new Date(r.course.data_verified_at).toLocaleDateString("en-ZA", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
+      ? new Date(r.course.data_verified_at).toLocaleDateString("en-ZA", { day: "2-digit", month: "short", year: "numeric" })
       : null;
     return (
-      <div className="card" style={{ padding: 16, marginBottom: 12 }}>
-        <h3>{r.course.university_name}</h3>
-        <p className="muted">{r.course.name}</p>
-        <p>
-          <b>Result:</b>{" "}
-          {unmet === 0
-            ? "You meet the minimum requirements"
-            : unmet === 1
-              ? "One requirement still to meet"
-              : `${unmet} requirements still to meet`}
+      <div className="card" style={{ padding: 16, marginBottom: 12, borderLeft: r.qualifies ? "4px solid #16a34a" : "4px solid #dc2626" }}>
+        <h3 style={{ margin: "0 0 4px" }}>{r.course.university_name}</h3>
+        <p className="muted" style={{ margin: "0 0 8px" }}>{r.course.name}</p>
+        <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
+          {r.qualifies ? "✅ You qualify" : "❌ You don't qualify"} · APS {r.aps} / needs {r.required_aps}
         </p>
-        {rows.length > 0 && (
-          <div style={{ overflowX: "auto" }}>
-            <table className="result-table">
-              <thead>
-                <tr>
-                  <th>Requirement</th>
-                  <th>Your result</th>
-                  <th>Minimum</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((x, i) => (
-                  <tr key={i}>
-                    <td>{x.requirement}</td>
-                    <td>{x.your_result}</td>
-                    <td>{x.minimum}</td>
-                    <td>{x.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {unmet.length > 0 ? (
+          <ul style={{ margin: "0 0 12px", paddingLeft: 18 }}>
+            {unmet.map((x, i) => (
+              <li key={i}><b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum} — {x.status}</li>
+            ))}
+          </ul>
+        ) : (
+          <p style={{ margin: "0 0 12px" }}>You meet all minimum requirements.</p>
         )}
-        <p className="muted">
-          <b>Your next step:</b>{" "}
-          {unmet === 0
-            ? "Check the official prospectus for closing dates and selection criteria, then apply."
-            : "Explore similar courses that match your marks, or check the official prospectus for alternative entry routes."}
+        <p className="muted" style={{ margin: "0 0 12px" }}>
+          <b>Next step:</b> {r.qualifies ? "Check closing dates in the prospectus, then apply." : "See courses you do qualify for below, or check alternative entry routes."}
         </p>
         {(r.course.data_source_year || checked) && (
-          <p className="muted">
-            {r.course.data_source_year &&
-              `${r.course.data_source_year} intake · `}
-            {r.course.prospectus_url ? (
-              <a
-                href={r.course.prospectus_url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Source: {r.course.data_source_year} prospectus
-              </a>
-            ) : (
-              r.course.data_source_year &&
-              `Source: ${r.course.data_source_year} prospectus`
-            )}
+          <p className="muted" style={{ margin: "0 0 12px" }}>
+            {r.course.data_source_year && `${r.course.data_source_year} intake · `}
+            {r.course.prospectus_url ? (<a href={r.course.prospectus_url} target="_blank" rel="noreferrer">Source: {r.course.data_source_year} prospectus</a>) : (r.course.data_source_year && `Source: ${r.course.data_source_year} prospectus`)}
             {checked && ` · checked ${checked}`}
           </p>
         )}
         <div className="result-actions">
-          {r.course.application_url && (
-            <a
-              className="btn btn-primary"
-              href={r.course.application_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Apply now <ExternalLink size={17} />
-            </a>
-          )}
-          {r.course.prospectus_url && (
-            <a
-              className="btn btn-light"
-              href={r.course.prospectus_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <FileDown size={17} /> Prospectus
-            </a>
-          )}
+          {r.course.application_url && (<a className="btn btn-primary" href={r.course.application_url} target="_blank" rel="noreferrer">Apply now <ExternalLink size={17} /></a>)}
+          {r.course.prospectus_url && (<a className="btn btn-light" href={r.course.prospectus_url} target="_blank" rel="noreferrer"><FileDown size={17} /> Prospectus</a>)}
         </div>
       </div>
     );
@@ -388,14 +331,16 @@ export default function Check() {
                 </div>
               ))}
             </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
             {rows.length < 12 && (
-              <button type="button" className="text-button" onClick={addRow}>
+              <button type="button" className="text-button" onClick={addRow} style={{ alignSelf: "flex-start" }}>
                 <Plus size={18} /> Add another subject
               </button>
             )}
             <Button onClick={next} className="full">
               Choose my course <ArrowRight size={18} />
             </Button>
+            </div>
           </>
         )}
 
@@ -466,7 +411,7 @@ export default function Check() {
                 <AlertTriangle size={38} />
               )}
               <h2>
-                {qualifies.length ? "You Qualify!" : "You Don’t Qualify Yet"}
+                {qualifies.length ? "You Qualify!" : "You Don't Qualify"}
               </h2>
               <p>
                 {qualifies.length
@@ -476,7 +421,7 @@ export default function Check() {
             </div>
             {qualifies.length > 0 && (
               <>
-                <h3>You qualify here</h3>
+                <h3>✅ You qualify for</h3>
                 {qualifies.map((r) => (
                   <ResultCard key={r.course.id} r={r} />
                 ))}
@@ -484,7 +429,7 @@ export default function Check() {
             )}
             {notYet.length > 0 && (
               <>
-                <h3>Not yet here</h3>
+                <h3>You don't qualify for</h3>
                 {notYet.map((r) => (
                   <ResultCard key={r.course.id} r={r} />
                 ))}
