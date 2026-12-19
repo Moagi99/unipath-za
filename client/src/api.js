@@ -1,5 +1,5 @@
 import { supabase } from "./lib/supabase.js";
-import { checkCourse, calculateAPS } from "./lib/eligibility.js";
+import { checkCourse, calculateAPS, validateSubjects } from "./lib/eligibility.js";
 import { getDeviceId } from "./device.js";
 
 export const api = {
@@ -58,6 +58,8 @@ export const api = {
   },
 
   check: async ({ subjects, dreamCourseId }) => {
+    const problems = validateSubjects(subjects);
+    if (problems.length) throw new Error(problems[0]);
     const course = await api.course(dreamCourseId);
     const result = checkCourse(subjects, course);
     // Save check (fire-and-forget, don't block UI if RLS fails)
@@ -90,6 +92,8 @@ export const api = {
   },
 
   recommendations: async ({ subjects = [], aps }) => {
+    const problems = validateSubjects(subjects);
+    if (problems.length) throw new Error(problems[0]);
     const finalAps = Number(aps) || calculateAPS(subjects);
     const { data, error } = await supabase
       .from("courses")
@@ -110,9 +114,7 @@ export const api = {
       data_verified_at: c.universities?.data_verified_at,
     }));
     return flat
-      .filter(
-        (c) => subjects.length === 0 || checkCourse(subjects, c).qualifies,
-      )
+      .filter((c) => subjects.length === 0 ? true : checkCourse(subjects, c).qualifies)
       .sort((a, b) => b.min_aps - a.min_aps);
   },
 

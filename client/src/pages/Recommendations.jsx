@@ -60,7 +60,8 @@ export default function Recommendations() {
     <section className="page container">
       <div className="page-heading">
         <span className="eyebrow">YOUR OPTIONS</span>
-        <h1>Courses you could qualify for</h1>
+        <h1>{subjects.length ? "Courses you could qualify for" : "Courses matching your APS"}</h1>
+        {!subjects.length && <p className="muted" style={{ marginTop: 8 }}>⚠️ APS match only — subject requirements NOT checked yet. Go to Check to verify Maths / English etc. with your real subjects.</p>}
         <p>{loading ? "Loading courses…" : `${filtered.length} of ${items.length} courses, grouped by university and faculty.`}</p>
       </div>
 

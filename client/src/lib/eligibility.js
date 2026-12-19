@@ -62,10 +62,23 @@ function findSubject(subjects, subject) {
   return undefined;
 }
 
+export function validateSubjects(subjects = []) {
+  const problems = [];
+  subjects.forEach((s, i) => {
+    const hasName = Boolean(String(s.name || "").trim());
+    const hasMark = s.mark !== "" && s.mark != null && String(s.mark).trim() !== "";
+    if (hasMark && !hasName) problems.push(`Row ${i + 1}: you entered ${s.mark}% but no subject. Choose a subject or clear the mark.`);
+    if (hasName && !hasMark) problems.push(`Row ${i + 1} (${s.name}): enter a mark, or clear the subject.`);
+    if (hasMark && (Number(s.mark) < 0 || Number(s.mark) > 100)) problems.push(`Row ${i + 1}: mark must be 0-100.`);
+  });
+  return problems;
+}
+
 export function calculateAPS(subjects = []) {
   const bestBySubject = new Map();
 
   for (const s of subjects) {
+    if (!s.name || s.mark === '' || s.mark == null) continue;
     const name = norm(s.name);
     const mark = Number(s.mark);
 
@@ -93,6 +106,7 @@ function uctScore(subjects, course) {
   const rules = course.aps_rules || {};
   const best = new Map();
   for (const s of subjects) {
+    if (!s.name || s.mark === '' || s.mark == null) continue;
     const name = norm(s.name);
     const mark = Number(s.mark);
     if (!name || name === "life orientation" || name === "advanced programme mathematics" || !Number.isFinite(mark)) continue;

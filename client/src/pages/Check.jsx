@@ -156,8 +156,11 @@ export default function Check() {
   function next() {
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (!r.name)
-        return setError(`Row ${i + 1}: please choose a subject.`);
+      if (!r.name && !r.mark) continue; // fully empty row = ignore
+      if (!r.name && r.mark)
+        return setError(`Row ${i + 1}: you entered ${r.mark}% but no subject. Choose a subject or clear the mark.`);
+      if (r.name && !r.mark)
+        return setError(`Row ${i + 1} (${r.name}): enter a mark, or clear the subject.`);
       if (!/^\d{1,3}$/.test(r.mark) || Number(r.mark) > 100)
         return setError(
           `Row ${i + 1} (${r.name}): enter a whole-number mark from 0 to 100, digits only.`,
@@ -179,7 +182,7 @@ export default function Check() {
     setError("");
     try {
       const list = selectedGroup.list;
-      const subjectsPayload = rows.map((r) => ({
+      const subjectsPayload = rows.filter((r) => r.name && r.mark !== '').map((r) => ({
         name: r.name,
         mark: Number(r.mark),
       }));
