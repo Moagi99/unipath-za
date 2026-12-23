@@ -14,29 +14,59 @@ export function Button({ to, children, variant = "primary", ...props }) {
 }
 export function CourseCard({ course, userAps = null, userSubjects = [] }) {
   const reqs = course.subject_requirements || course.subjectRequirements || {};
-  const reqList = Object.entries(reqs).filter(([, v]) => v != null && v !== "");
-  const fmtNeed = (v) => {
-    if (typeof v === "number" || typeof v === "string") return `${v}%`;
-    if (v && typeof v === "object") {
-      if (Array.isArray(v.any_of)) return `one of ${v.any_of.join("% / ")}%`;
-      if (v.any_of != null) return `one of ${v.any_of}%`;
-      if (v.min != null) return `${v.min}%`;
-      if (v.minimum != null) return `${v.minimum}%`;
-      if (v.value != null) return `${v.value}%`;
+  // Normalize requirements: can be object, array, or nested {any_of:[{subject,min}]}
+  const fmtOne = (v) => {
+    if (v == null) return "";
+    if (typeof v === "number" || typeof v === "string") return String(v);
+    if (typeof v === "object") {
+      const subj = v.subject || v.name || v.code || "";
+      const min = v.min ?? v.minimum ?? v.required ?? v.level ?? v.value ?? "";
+      if (subj && min !== "") return `${subj} ${min}%`;
+      if (subj) return subj;
+      if (min !== "") return `${min}%`;
+      if (Array.isArray(v.any_of)) return `one of ${v.any_of.map(fmtOne).join(" / ")}`;
+      if (v.any_of != null) return `one of ${fmtOne(v.any_of)}`;
       return JSON.stringify(v);
     }
     return String(v);
   };
-  const needNum = (v) => {
+  const numOf = (v) => {
     if (typeof v === "number") return v;
     if (typeof v === "string" && !isNaN(Number(v))) return Number(v);
     if (v && typeof v === "object") {
-      if (Array.isArray(v.any_of)) return Math.min(...v.any_of.map(Number));
-      if (v.min != null) return Number(v.min);
-      if (v.minimum != null) return Number(v.minimum);
+      if (Array.isArray(v.any_of)) { const n = v.any_of.map(numOf).filter(x => x != null); return n.length ? Math.min(...n) : null; }
+      const m = v.min ?? v.minimum ?? v.required ?? v.level ?? v.value;
+      return m != null && !isNaN(Number(m)) ? Number(m) : null;
     }
     return null;
   };
+  let rawReqs = course.subject_requirements || course.subjectRequirements || {};
+  try { if (typeof rawReqs === "string") rawReqs = JSON.parse(rawReqs); } catch { rawReqs = {}; }
+  let reqList = [];
+  if (Array.isArray(rawReqs)) {
+    rawReqs.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+      if (item.subject || item.name || item.code) {
+        reqList.push([item.subject || item.name || item.code, item]);
+      } else if (Array.isArray(item.any_of)) {
+        // any_of = alternative subjects, show as one requirement line
+        reqList.push([item.label || "One of", { any_of: item.any_of }]);
+      } else if (item.all_of) {
+        Object.entries(item.all_of).forEach(([k, v]) => reqList.push([k, v]));
+      } else {
+        Object.entries(item).forEach(([k, v]) => { if (k !== "any_of") reqList.push([k, v]); });
+      }
+    });
+  } else if (rawReqs && typeof rawReqs === "object") {
+    reqList = Object.entries(rawReqs).filter(([, v]) => v != null && v !== "");
+  }
+  const fmtNeed = (v) => {
+    if (v && typeof v === "object" && Array.isArray(v.any_of)) return `one of ${v.any_of.map(fmtOne).join(" / ")}`;
+    if (v && typeof v === "object" && (v.min != null || v.minimum != null || v.required != null)) return `${v.min ?? v.minimum ?? v.required}%`;
+    return fmtOne(v);
+  };
+  const needNum = (v) => numOf(v);
+
   const subjMap = {};
   userSubjects.forEach(s => { subjMap[String(s.name||"").toLowerCase()] = Number(s.mark); });
   const findMark = (reqName) => {
