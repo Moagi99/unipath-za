@@ -84,6 +84,7 @@ export default function Check() {
   const [search, setSearch] = useState("");
   const [selectedKey, setSelectedKey] = useState("");
   const [results, setResults] = useState([]);
+  const [showNotYet, setShowNotYet] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -201,6 +202,7 @@ export default function Check() {
             b.qualifies - a.qualifies || a.required_aps - b.required_aps,
         ),
       );
+      setShowNotYet(false);
       setStep(3);
     } catch (e) {
       setError(e.message);
@@ -432,10 +434,13 @@ export default function Check() {
             )}
             {notYet.length > 0 && (
               <>
-                <h3>You don't qualify for</h3>
-                {notYet.map((r) => (
-                  <ResultCard key={r.course.id} r={r} />
-                ))}
+                <h3>Other options for {selectedGroup ? groupLabel(selectedGroup) : "this course"}</h3>
+                <p className="muted">You don't need to see every university you miss. Start with a lower entry route in the same field, or check the same course at another university.</p>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
+                  <Button onClick={() => navigate("/recommendations", { state: { subjects: rows.filter(r=>r.name&&r.mark!=='').map(r=>({name:r.name,mark:Number(r.mark)})), aps } })}>See courses I DO qualify for <ArrowRight size={17} /></Button>
+                  <Button variant="light" onClick={() => setShowNotYet(v => !v)}>{showNotYet ? "Hide" : "Show"} {notYet.length} universities I don't qualify for yet</Button>
+                </div>
+                {showNotYet && notYet.map((r) => (<ResultCard key={r.course.id} r={r} />))}
               </>
             )}
             {!qualifies.length && (

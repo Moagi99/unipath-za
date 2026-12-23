@@ -12,7 +12,23 @@ export function Button({ to, children, variant = "primary", ...props }) {
     </button>
   );
 }
-export function CourseCard({ course }) {
+export function CourseCard({ course, userAps = null, userSubjects = [] }) {
+  const reqs = course.subject_requirements || course.subjectRequirements || {};
+  const reqList = Object.entries(reqs).filter(([, v]) => v != null && v !== "");
+  const subjMap = {};
+  userSubjects.forEach(s => { subjMap[String(s.name||"").toLowerCase()] = Number(s.mark); });
+  const findMark = (reqName) => {
+    const k = String(reqName).toLowerCase();
+    if (subjMap[k] != null) return subjMap[k];
+    // English / Maths aliases
+    for (const [name, mark] of Object.entries(subjMap)) {
+      if (k.includes("english") && name.includes("english")) return mark;
+      if ((k.includes("math") ) && (name === "mathematics" || name === "mathematical literacy" || name === "technical mathematics")) return mark;
+    }
+    return null;
+  };
+  const hasSubjects = userSubjects.length > 0;
+
   return (
     <article className="card course-card">
       <div className="course-top">
@@ -21,6 +37,22 @@ export function CourseCard({ course }) {
       </div>
       <h3>{course.name}</h3>
       <p className="muted">{course.university_name}</p>
+      {userAps != null && userAps !== "" && (
+        <p style={{ margin: "6px 0", fontWeight: 700, fontSize: 14 }}>
+          Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
+        </p>
+      )}
+      {reqList.length > 0 ? (
+        <ul style={{ margin: "6px 0 10px", paddingLeft: 18, fontSize: 14 }}>
+          {reqList.map(([name, need]) => {
+            const yours = hasSubjects ? findMark(name) : null;
+            return <li key={name}>{name}: needs {need}%{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : yours >= Number(need) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
+          })}
+        </ul>
+      ) : (
+        <p className="muted" style={{ fontSize: 13 }}>⚠️ Subject requirements not listed here — verify in the official prospectus before applying.</p>
+      )}
+      {!hasSubjects && <p className="muted" style={{ fontSize: 13 }}>Verify subject requirements in the prospectus — APS alone does not guarantee admission.</p>}
       <p className="course-desc">
         {course.description ||
           "Explore this qualification and check the official admission requirements."}

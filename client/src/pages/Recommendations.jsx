@@ -60,7 +60,7 @@ export default function Recommendations() {
     <section className="page container">
       <div className="page-heading">
         <span className="eyebrow">YOUR OPTIONS</span>
-        <h1>{subjects.length ? "Courses you could qualify for" : "Courses matching your APS"}</h1>
+        <h1>{query ? `Results for "${query}"` : subjects.length ? "Courses you could qualify for" : "Courses matching your APS"}</h1>
         {!subjects.length && <p className="muted" style={{ marginTop: 8 }}>⚠️ APS match only — subject requirements NOT checked yet. Go to Check to verify Maths / English etc. with your real subjects.</p>}
         <p>{loading ? "Loading courses…" : `${filtered.length} of ${items.length} courses, grouped by university and faculty.`}</p>
       </div>
@@ -85,7 +85,7 @@ export default function Recommendations() {
               <div key={key}>
                 <h3 className="faculty-heading">{f} <span className="muted">({courses.length})</span></h3>
                 <div className="course-grid">
-                  {courses.slice(0, shown).map(c => <CourseCard key={c.id} course={c} />)}
+                  {courses.slice(0, shown).map(c => <CourseCard key={c.id} course={c} userAps={aps} userSubjects={subjects} />)}
                 </div>
                 {shown < courses.length && (
                   <div className="center-action">
