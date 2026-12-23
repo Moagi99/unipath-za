@@ -103,16 +103,6 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
           Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
         </p>
       )}
-      {false && reqList.length > 0 ? (
-        <ul style={{ margin: "6px 0 10px", paddingLeft: 18, fontSize: 14 }}>
-          {reqList.map(([name, need]) => {
-            const yours = hasSubjects ? findMark(name) : null;
-            return <li key={name}>{name === 'One of these' ? `One of these: ${fmtNeed(need)}` : `${name}: ${fmtNeed(need)}`}{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : (needNum(need) != null && yours >= needNum(need)) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
-          })}
-        </ul>
-      ) : (
-        <p className="muted" style={{ fontSize: 13 }}>⚠️ Subject requirements not listed here — verify in the official prospectus before applying.</p>
-      )}
       {!hasSubjects && <p className="muted" style={{ fontSize: 13 }}>Verify subject requirements in the prospectus — APS alone does not guarantee admission.</p>}
       <p className="course-desc">
         {course.description ||
