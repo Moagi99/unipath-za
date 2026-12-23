@@ -103,7 +103,66 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
           Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
         </p>
       )}
-      {!hasSubjects && <p className="muted" style={{ fontSize: 13 }}>Verify subject requirements in the prospectus — APS alone does not guarantee admission.</p>}
+      {!hasSubjects && <p className="muted" style={{ fontSize: 13 }}>{(() => {
+  const levelToPct = (lvl) => { const n = Number(lvl); return isNaN(n) ? null : Math.min(80, (n + 1) * 10); };
+  const fmtReq = (r) => {
+    if (!r) return "";
+    if (typeof r === "string") return r;
+    const subj = r.subject || r.name || r.code || "";
+    const pct = r.min_mark ?? r.min ?? r.minimum ?? (r.min_level != null ? levelToPct(r.min_level) : null);
+    return subj && pct != null ? `${subj} ${pct}%` : subj || "";
+  };
+  let reqs = course.subject_requirements || course.required_subjects || [];
+  try { if (typeof reqs === "string") reqs = JSON.parse(reqs); } catch { reqs = []; }
+  let lines = [];
+  if (Array.isArray(reqs)) {
+    reqs.forEach((item) => {
+      if (!item) return;
+      if (Array.isArray(item.any_of)) {
+        const parts = item.any_of.map(fmtReq).filter(Boolean);
+        if (parts.length === 1) lines.push(parts[0]);
+        else if (parts.length > 1) lines.push(parts.join(" OR "));
+      } else if (item.subject || item.name) lines.push(fmtReq(item));
+    });
+  }
+  // APS: base min_aps + aps_rules variations
+  let apsText = course.min_aps != null ? `APS ${course.min_aps}+` : "";
+  let rules = course.aps_rules || [];
+  try { if (typeof rules === "string") rules = JSON.parse(rules); } catch { rules = []; }
+  if (Array.isArray(rules) && rules.length > 1) {
+    const extra = rules.filter(r => r.when_subject).map(r => `${r.min_aps} with ${r.when_subject}`).join(", ");
+    if (extra) apsText += ` (${extra})`;
+  }
+  const yours = userSubjects || {};
+  const findMark = (subj) => {
+    if (!subj) return null;
+    const key = Object.keys(yours).find(k => k.toLowerCase() === subj.toLowerCase());
+    return key ? Number(yours[key]) : null;
+  };
+  return (<>
+    {apsText ? <p style={{fontWeight: 700, margin: "4px 0"}}>{apsText}</p> : null}
+    {lines.length ? (
+      <ul style={{margin: "4px 0", paddingLeft: 18}}>
+        {lines.map((line, i) => {
+          // For OR lines, check if user meets ANY option
+          const opts = line.split(" OR ");
+          let status = "";
+          if (Object.keys(yours).length) {
+            const met = opts.some(o => {
+              const m = o.match(/^(.+?)\s(\d+)%$/);
+              if (!m) return false;
+              const have = findMark(m[1]);
+              return have != null && have >= Number(m[2]);
+            });
+            status = met ? " ✅" : " ❌";
+          }
+          return <li key={i}>{line}{status}</li>;
+        })}
+      </ul>
+    ) : null}
+  </>);
+})()}
+      Verify subject requirements in the prospectus — APS alone does not guarantee admission.</p>}
       <p className="course-desc">
         {course.description ||
           "Explore this qualification and check the official admission requirements."}
