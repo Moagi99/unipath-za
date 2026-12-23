@@ -103,7 +103,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
           Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
         </p>
       )}
-      {reqList.length > 0 ? (
+      {false && reqList.length > 0 ? (
         <ul style={{ margin: "6px 0 10px", paddingLeft: 18, fontSize: 14 }}>
           {reqList.map(([name, need]) => {
             const yours = hasSubjects ? findMark(name) : null;
