@@ -19,13 +19,18 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
     if (v == null) return "";
     if (typeof v === "number" || typeof v === "string") return String(v);
     if (typeof v === "object") {
-      const subj = v.subject || v.name || v.code || "";
-      const min = v.min ?? v.minimum ?? v.required ?? v.level ?? v.value ?? "";
+      if (Array.isArray(v.any_of)) return `one of ${v.any_of.map(fmtOne).join(" / ")}`;
+      if (v.any_of != null) return `one of ${fmtOne(v.any_of)}`;
+      // Nested shape: { "English": 50 } or { "English": {min: 50} }
+      const keys = Object.keys(v).filter(k => !["subject","name","code","label"].includes(k));
+      if (!v.subject && !v.name && !v.code && keys.length === 1 && (typeof v[keys[0]] === "number" || typeof v[keys[0]] === "object")) {
+        return `${keys[0]} ${fmtOne(v[keys[0]])}`.replace(/%$/, "") + (String(fmtOne(v[keys[0]])).includes("%") ? "" : "%");
+      }
+      const subj = v.subject || v.name || v.code || v.subject_name || "";
+      const min = v.min ?? v.minimum ?? v.required ?? v.level ?? v.value ?? v.mark ?? v.percentage ?? v.score ?? v.grade ?? v.threshold ?? v.cutoff ?? "";
       if (subj && min !== "") return `${subj} ${min}%`;
       if (subj) return subj;
       if (min !== "") return `${min}%`;
-      if (Array.isArray(v.any_of)) return `one of ${v.any_of.map(fmtOne).join(" / ")}`;
-      if (v.any_of != null) return `one of ${fmtOne(v.any_of)}`;
       return JSON.stringify(v);
     }
     return String(v);
@@ -49,8 +54,12 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
       if (item.subject || item.name || item.code) {
         reqList.push([item.subject || item.name || item.code, item]);
       } else if (Array.isArray(item.any_of)) {
-        // any_of = alternative subjects, show as one requirement line
-        reqList.push([item.label || "One of", { any_of: item.any_of }]);
+        if (item.any_of.length === 1) {
+          const one = item.any_of[0];
+          reqList.push([one.subject || one.name || one.code || item.label || "Requirement", one]);
+        } else {
+          reqList.push([item.label || "One of these", { any_of: item.any_of }]);
+        }
       } else if (item.all_of) {
         Object.entries(item.all_of).forEach(([k, v]) => reqList.push([k, v]));
       } else {
@@ -61,7 +70,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
     reqList = Object.entries(rawReqs).filter(([, v]) => v != null && v !== "");
   }
   const fmtNeed = (v) => {
-    if (v && typeof v === "object" && Array.isArray(v.any_of)) return `one of ${v.any_of.map(fmtOne).join(" / ")}`;
+    if (v && typeof v === "object" && Array.isArray(v.any_of)) return `${v.any_of.map(fmtOne).join(" OR ")}`;
     if (v && typeof v === "object" && (v.min != null || v.minimum != null || v.required != null)) return `${v.min ?? v.minimum ?? v.required}%`;
     return fmtOne(v);
   };
@@ -98,7 +107,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
         <ul style={{ margin: "6px 0 10px", paddingLeft: 18, fontSize: 14 }}>
           {reqList.map(([name, need]) => {
             const yours = hasSubjects ? findMark(name) : null;
-            return <li key={name}>{name}: needs {fmtNeed(need)}{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : (needNum(need) != null && yours >= needNum(need)) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
+            return <li key={name}>{name === 'One of these' ? `One of these: ${fmtNeed(need)}` : `${name}: ${fmtNeed(need)}`}{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : (needNum(need) != null && yours >= needNum(need)) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
           })}
         </ul>
       ) : (
