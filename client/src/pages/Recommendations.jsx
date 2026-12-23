@@ -100,7 +100,7 @@ export default function Recommendations() {
         </div>
       )) : <Empty title="No courses found" text="Try clearing search or filters, or explore upgrade options." />}
 
-      <div className="center-action"><Button to="/upgrade" variant="light">See upgrade options</Button></div>
+      <div className="center-action"><Button to="/upgrade" variant="light" state={{ subjects, aps }}>See my personal upgrade options</Button></div>
     </section>
   );
 }
