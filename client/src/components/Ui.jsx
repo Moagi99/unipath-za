@@ -15,6 +15,28 @@ export function Button({ to, children, variant = "primary", ...props }) {
 export function CourseCard({ course, userAps = null, userSubjects = [] }) {
   const reqs = course.subject_requirements || course.subjectRequirements || {};
   const reqList = Object.entries(reqs).filter(([, v]) => v != null && v !== "");
+  const fmtNeed = (v) => {
+    if (typeof v === "number" || typeof v === "string") return `${v}%`;
+    if (v && typeof v === "object") {
+      if (Array.isArray(v.any_of)) return `one of ${v.any_of.join("% / ")}%`;
+      if (v.any_of != null) return `one of ${v.any_of}%`;
+      if (v.min != null) return `${v.min}%`;
+      if (v.minimum != null) return `${v.minimum}%`;
+      if (v.value != null) return `${v.value}%`;
+      return JSON.stringify(v);
+    }
+    return String(v);
+  };
+  const needNum = (v) => {
+    if (typeof v === "number") return v;
+    if (typeof v === "string" && !isNaN(Number(v))) return Number(v);
+    if (v && typeof v === "object") {
+      if (Array.isArray(v.any_of)) return Math.min(...v.any_of.map(Number));
+      if (v.min != null) return Number(v.min);
+      if (v.minimum != null) return Number(v.minimum);
+    }
+    return null;
+  };
   const subjMap = {};
   userSubjects.forEach(s => { subjMap[String(s.name||"").toLowerCase()] = Number(s.mark); });
   const findMark = (reqName) => {
@@ -46,7 +68,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
         <ul style={{ margin: "6px 0 10px", paddingLeft: 18, fontSize: 14 }}>
           {reqList.map(([name, need]) => {
             const yours = hasSubjects ? findMark(name) : null;
-            return <li key={name}>{name}: needs {need}%{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : yours >= Number(need) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
+            return <li key={name}>{name}: needs {fmtNeed(need)}{hasSubjects ? (yours == null ? " — you don't have this subject ❌" : (needNum(need) != null && yours >= needNum(need)) ? ` — you have ${yours}% ✅` : ` — you have ${yours}% ❌`) : ""}</li>;
           })}
         </ul>
       ) : (
