@@ -100,7 +100,6 @@ export const api = {
       .select(
         "*, universities(name, website_url, prospectus_url, application_url, data_source_year, data_verified_at)",
       )
-      .lte("min_aps", finalAps)
       .order("min_aps", { ascending: false })
       .order("name");
     if (error) throw error;
@@ -114,7 +113,7 @@ export const api = {
       data_verified_at: c.universities?.data_verified_at,
     }));
     return flat
-      .filter((c) => subjects.length === 0 ? true : checkCourse(subjects, c).qualifies)
+      .filter((c) => subjects.length === 0 ? Number(c.min_aps) <= finalAps : checkCourse(subjects, c).qualifies)
       .sort((a, b) => b.min_aps - a.min_aps);
   },
 

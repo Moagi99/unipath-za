@@ -96,11 +96,11 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
     <article className="card course-card">
       <div className="course-top">
         <span className="pill">{course.faculty || "Course"}</span>
-        <span className="aps-pill">APS {course.min_aps}+</span>
+        <span className="aps-pill">{(course.university_name || "").toLowerCase().includes("witwatersrand") ? (Number(course.min_aps) > 0 ? `Wits APS ${course.min_aps}/56` : "Composite Index + NBT") : course.aps_rules?.system === "uct_fps" ? "UCT FPS + NBT" : `APS ${course.min_aps}+`}</span>
       </div>
       <h3>{course.name}</h3>
       <p className="muted">{course.university_name}</p>
-      {userAps != null && userAps !== "" && (
+      {userAps != null && userAps !== "" && !(course.university_name || "").toLowerCase().includes("witwatersrand") && !(course.aps_rules?.system === "uct_fps") && (
         <p style={{ margin: "6px 0", fontWeight: 700, fontSize: 14 }}>
           Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
         </p>
@@ -143,7 +143,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
     });
   }
   // APS: base min_aps + aps_rules variations
-  let apsText = course.min_aps != null ? `APS ${course.min_aps}+` : "";
+  let apsText = (course.university_name || "").toLowerCase().includes("witwatersrand") ? (Number(course.min_aps) > 0 ? `Wits APS ${course.min_aps}/56` : "Wits Composite Index + NBT") : course.aps_rules?.system === "uct_fps" ? "UCT FPS + NBT" : course.min_aps != null ? `APS ${course.min_aps}+` : "";
   let rules = course.aps_rules || [];
   try { if (typeof rules === "string") rules = JSON.parse(rules); } catch { rules = []; }
   if (Array.isArray(rules) && rules.length > 1) {

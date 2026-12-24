@@ -117,6 +117,41 @@ export function calculateAPS(subjects = []) {
   return points.slice(0, 6).reduce((sum, n) => sum + n, 0);
 }
 
+
+function witsPoints(name, mark) {
+  if (mark < 40) return 0;
+  const base = mark >= 90 ? 8 : mark >= 80 ? 7 : mark >= 70 ? 6 : mark >= 60 ? 5 : mark >= 50 ? 4 : 3;
+  if (name === "life orientation") return mark >= 90 ? 4 : mark >= 80 ? 3 : mark >= 70 ? 2 : mark >= 60 ? 1 : 0;
+  const bonus = (name.startsWith("english ") || name === "mathematics") && mark >= 60 ? 2 : 0;
+  return base + bonus;
+}
+
+function witsAPS(subjects) {
+  const best = new Map();
+  for (const s of subjects) {
+    if (!s.name || s.mark === "" || s.mark == null) continue;
+    const name = norm(s.name), mark = Number(s.mark);
+    if (!Number.isFinite(mark)) continue;
+    best.set(name, Math.max(best.get(name) ?? -1, mark));
+  }
+  const points = [...best.entries()].map(([n, m]) => witsPoints(n, m)).sort((a, b) => b - a);
+  return points.slice(0, 7).reduce((sum, n) => sum + n, 0);
+}
+
+function witsMatricAverage(subjects) {
+  const english = findSubject(subjects, "english");
+  const maths = findSubject(subjects, "mathematics") || findSubject(subjects, "mathematical literacy");
+  const science = [findSubject(subjects, "life sciences"), findSubject(subjects, "physical sciences")]
+    .filter(Boolean).sort((a, b) => Number(b.mark) - Number(a.mark))[0];
+  const used = new Set([english, maths, science].filter(Boolean).map((s) => norm(s.name)));
+  const others = subjects
+    .filter((s) => s.name && s.mark !== "" && norm(s.name) !== "life orientation" && !used.has(norm(s.name)))
+    .sort((a, b) => Number(b.mark) - Number(a.mark)).slice(0, 2);
+  const picked = [english, maths, science, ...others].filter(Boolean);
+  if (picked.length < 5) return null;
+  return Math.round(picked.reduce((sum, s) => sum + Number(s.mark), 0) / 5);
+}
+
 function uctScore(subjects, course) {
   const rules = course.aps_rules || {};
   const best = new Map();
@@ -222,6 +257,29 @@ export function checkCourse(subjects, course) {
           );
         }
       }
+    }
+  } else if (/witwatersrand|\bwits\b/i.test(course.university_name || course.university || "")) {
+    if (requiredAps > 0) {
+      const score = witsAPS(subjects);
+      breakdown.push({
+        requirement: "Wits APS (out of 56)",
+        your_result: String(score),
+        minimum: String(requiredAps),
+        met: score >= requiredAps,
+        status: score >= requiredAps ? "Meets minimum" : `${requiredAps - score} point${requiredAps - score === 1 ? "" : "s"} short`,
+      });
+      if (score < requiredAps) reasons.push(`Your Wits APS is ${score}/56. This course needs at least ${requiredAps}.`);
+    } else {
+      const avg = witsMatricAverage(subjects);
+      band = "NBT required";
+      breakdown.push({
+        requirement: "Wits Composite Index (Health Sciences)",
+        your_result: avg == null ? "Not enough subjects entered" : `${avg}% matric average (5 subjects)`,
+        minimum: "No published APS minimum",
+        met: avg != null,
+        status: "Selection by Composite Index: matric average + NBT. NBT required",
+      });
+      if (avg == null) reasons.push("Wits Health Sciences selects on a Composite Index (matric average + NBT), not APS. Enter English, Mathematics, Life/Physical Sciences and two other subjects.");
     }
   } else {
     if (Array.isArray(rules) && rules.length) {
