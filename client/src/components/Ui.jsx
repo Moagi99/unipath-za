@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink, FileText } from "lucide-react";
 export function Button({ to, children, variant = "primary", ...props }) {
-  const cls = `btn btn-${variant}`;
+  const cls = `btn btn-${variant} ${props.className || ""}`.trim();
   return to ? (
     <Link className={cls} to={to} {...props}>
       {children}
     </Link>
   ) : (
-    <button className={cls} {...props}>
+    <button {...props} className={cls}>
       {children}
     </button>
   );

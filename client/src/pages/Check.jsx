@@ -147,6 +147,9 @@ export default function Check() {
   }
 
   const chosen = new Set(rows.map((r) => r.name).filter(Boolean));
+  const filled = rows.filter((r) => r.name && r.mark !== "");
+  const countingFilled = filled.filter((r) => r.name !== "Life Orientation");
+  const marksReady = countingFilled.length >= 6;
   function addRow() {
     if (rows.length < 12) setRows((prev) => [...prev, { name: "", mark: "" }]);
   }
@@ -167,6 +170,14 @@ export default function Check() {
           `Row ${i + 1} (${r.name}): enter a whole-number mark from 0 to 100, digits only.`,
         );
     }
+    const filledNow = rows.filter((r) => r.name && r.mark !== "");
+    const countingNow = filledNow.filter((r) => r.name !== "Life Orientation");
+    if (countingNow.length < 6)
+      return setError(
+        filledNow.length === 0
+          ? "Enter your subjects and marks first. Without marks we cannot check if you qualify for anything."
+          : `You have entered ${countingNow.length} subject(s) that count towards APS. Enter at least 6 (Life Orientation does not count) before choosing a course.`,
+      );
     const names = rows.map((r) => r.name.trim().toLowerCase());
     const dup = names.find((n, i) => names.indexOf(n) !== i);
     if (dup)
@@ -342,8 +353,13 @@ export default function Check() {
                 <Plus size={18} /> Add another subject
               </button>
             )}
-            <Button onClick={next} className="full">
-              Choose my course <ArrowRight size={18} />
+            <p className="muted" style={{ margin: 0 }}>
+              {marksReady
+                ? `✅ ${countingFilled.length} subjects entered. You can choose your course.`
+                : `${countingFilled.length} of 6 subjects entered (Life Orientation does not count towards APS).`}
+            </p>
+            <Button onClick={next} className={`full btn-large${marksReady ? "" : " btn-not-ready"}`}>
+              Choose my course <ArrowRight size={20} />
             </Button>
             </div>
           </>
