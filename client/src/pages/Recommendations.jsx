@@ -12,6 +12,8 @@ export default function Recommendations() {
   const [error, setError] = useState("");
   const [aps, setAps] = useState(loc.state?.aps ?? "");
   const [subjects] = useState(loc.state?.subjects ?? []);
+  const [dreamCourseName] = useState(loc.state?.dreamCourseName ?? "");
+  const [targetResult] = useState(loc.state?.targetResult ?? null);
   const [query, setQuery] = useState("");
   const [uni, setUni] = useState("All");
   const [faculty, setFaculty] = useState("All");
@@ -100,7 +102,7 @@ export default function Recommendations() {
         </div>
       )) : <Empty title="No courses found" text="Try clearing search or filters, or explore upgrade options." />}
 
-      <div className="center-action"><Button to="/upgrade" variant="light" state={{ subjects, aps }}>See my personal upgrade options</Button></div>
+      <div className="center-action"><Button to="/upgrade" variant="light" state={{ subjects, aps, dreamCourseName, targetResult }}>See my personal upgrade options</Button></div>
     </section>
   );
 }

@@ -29,6 +29,19 @@ export default function Upgrade() {
   const sorted = [...subjects].sort((a,b) => Number(a.mark) - Number(b.mark));
   const weakest = sorted.slice(0, 3);
   const target = loc.state?.dreamCourseName || loc.state?.courseName || "";
+  const targetResult = loc.state?.targetResult ?? null;
+  const unmet = (targetResult?.breakdown || []).filter(x => !x.met);
+  const requiredAps = targetResult?.required_aps ?? targetResult?.course?.min_aps ?? null;
+  const apsGap = requiredAps != null && aps != null ? requiredAps - aps : null;
+  const num = (v) => { const m = String(v ?? "").match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+  const level = (mark) => mark >= 80 ? 7 : mark >= 70 ? 6 : mark >= 60 ? 5 : mark >= 50 ? 4 : mark >= 40 ? 3 : mark >= 30 ? 2 : 1;
+  // APS gained if each unmet subject is raised exactly to its minimum
+  let apsGain = 0;
+  unmet.forEach(x => {
+    const have = num(x.your_result), need = num(x.minimum);
+    if (have != null && need != null && need > have && need <= 100) apsGain += Math.max(0, level(need) - level(have));
+  });
+  const apsAfterSubjects = aps != null ? aps + apsGain : null;
 
   return (
     <section className="page container narrow">
@@ -40,17 +53,31 @@ export default function Upgrade() {
 
       {subjects.length > 0 ? (
         <div className="card" style={{ marginBottom: 16 }}>
-          <h2 style={{ marginTop: 0 }}>Your upgrade focus{target ? ` for ${target}` : ""}</h2>
-          <p className="muted">Your APS is {aps}. These are your lowest marks — improving just one can unlock new courses.</p>
-          <ul style={{ paddingLeft: 18 }}>
-            {weakest.map(s => (
-              <li key={s.name} style={{ marginBottom: 6 }}>
-                <b>{s.name}: {s.mark}%</b> — raising it to {Math.min(100, Number(s.mark) + 10)}% would add APS points and help with courses needing {s.name} at 50%+.
-                {String(s.name).toLowerCase().includes("math") || String(s.name).toLowerCase().includes("english") ? " This subject is required by most degrees, so it gives you the biggest return." : ""}
-              </li>
-            ))}
-          </ul>
-          <p className="muted" style={{ fontSize: 13 }}>Tip: Focus on ONE subject first — Maths or English unlocks the most courses. Don't try to rewrite everything at once.</p>
+          <h2 style={{ marginTop: 0 }}>What is blocking you{target ? ` for ${target}` : ""}?</h2>
+          {targetResult ? (<>
+            <p className="muted">Closest option checked: <b>{targetResult.course?.name}</b>{targetResult.course?.university_name ? ` at ${targetResult.course.university_name}` : ""}. Your APS is {aps}{requiredAps != null ? `, this course needs ${requiredAps}` : ""}.</p>
+            {unmet.length > 0 ? (<>
+              <h3>1. Subject requirements first</h3>
+              <ul style={{ paddingLeft: 18 }}>
+                {unmet.map((x, i) => {
+                  const have = num(x.your_result), need = num(x.minimum);
+                  return <li key={i} style={{ marginBottom: 6 }}><b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum}{have != null && need != null && need > have ? ` — short by ${need - have}%` : ""}. Raising it to the minimum is the first step{have != null && need != null && need <= 100 ? ` and would add ${Math.max(0, level(need) - level(have))} APS point(s)` : ""}.</li>;
+                })}
+              </ul>
+            </>) : <p>✅ You meet the subject requirements for this course.</p>}
+            {apsGap != null && apsGap > 0 ? (<>
+              <h3>{unmet.length ? "2. Then your APS" : "Your APS"}</h3>
+              <p>You are {apsGap} APS point(s) short.{apsGain > 0 ? ` Fixing the subject(s) above would take you to about APS ${apsAfterSubjects}, still ${Math.max(0, requiredAps - apsAfterSubjects)} short.` : ""}</p>
+              {apsAfterSubjects != null && requiredAps - apsAfterSubjects > 5
+                ? <p className="muted">That is a big gap for a rewrite alone. A related Higher Certificate or Diploma, or the same course at a university with a lower APS, is likely the faster route — see the options below.</p>
+                : <p className="muted">To gain the remaining APS points, improve your lowest subjects next — small increases that cross a level boundary (40%, 50%, 60%, 70%, 80%) add a point each.</p>}
+            </>) : apsGap != null ? <p>✅ Your APS meets this course. Focus only on the subject(s) above.</p> : null}
+          </>) : (<>
+            <p className="muted">Your APS is {aps}. Check a specific course first and we will show exactly which subject and APS gaps are blocking you.</p>
+            <ul style={{ paddingLeft: 18 }}>
+              {weakest.map(s => <li key={s.name} style={{ marginBottom: 6 }}><b>{s.name}: {s.mark}%</b>{Number(s.mark) < 50 ? " — below 50%, this blocks many courses that require it." : ""}</li>)}
+            </ul>
+          </>)}
         </div>
       ) : (
         <div className="card" style={{ marginBottom: 16 }}>
