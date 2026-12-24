@@ -235,15 +235,31 @@ export default function Check() {
         <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
           {r.qualifies ? "✅ You qualify" : "❌ You don't qualify"} · APS {r.aps} / needs {r.required_aps}
         </p>
-        {unmet.length > 0 ? (
-          <ul style={{ margin: "0 0 12px", paddingLeft: 18 }}>
-            {unmet.map((x, i) => (
-              <li key={i}><b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum} — {x.status}</li>
+        <details open={!r.qualifies} style={{ margin: "0 0 12px" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>
+            {r.qualifies ? "Why you qualify" : "Why you don't qualify yet"} ({rows.length + 1} requirements checked)
+          </summary>
+          <ul style={{ margin: "10px 0 0", paddingLeft: 0, listStyle: "none", display: "grid", gap: 8 }}>
+            <li>
+              {r.aps >= r.required_aps ? "✅" : "❌"} <b>APS:</b> you have {r.aps}, needs {r.required_aps}
+              {r.aps >= r.required_aps
+                ? r.aps > r.required_aps ? ` — ${r.aps - r.required_aps} above the minimum` : " — exactly meets the minimum"
+                : ` — short by ${r.required_aps - r.aps}`}
+            </li>
+            {rows.filter((x) => !/aps/i.test(x.requirement || "")).map((x, i) => (
+              <li key={i}>
+                {x.met ? "✅" : "❌"} <b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum}
+                {x.status ? ` — ${x.status}` : x.met ? " — met" : " — not met"}
+              </li>
             ))}
+            {!rows.length && (
+              <li className="muted">No specific subject requirements listed for this course, APS is the main requirement.</li>
+            )}
           </ul>
-        ) : (
-          <p style={{ margin: "0 0 12px" }}>You meet all minimum requirements.</p>
-        )}
+          {r.qualifies && unmet.length === 0 && (
+            <p style={{ margin: "10px 0 0" }}>You meet all minimum requirements. Meeting the minimum does not guarantee a place, selection can be competitive.</p>
+          )}
+        </details>
         <p className="muted" style={{ margin: "0 0 12px" }}>
           <b>Next step:</b> {r.qualifies ? "Check closing dates in the prospectus, then apply." : "See courses you do qualify for below, or check alternative entry routes."}
         </p>
