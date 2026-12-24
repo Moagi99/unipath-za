@@ -51,9 +51,23 @@ const minMarkForLevel = (level) =>
   ({ 7: 80, 6: 70, 5: 60, 4: 50, 3: 40, 2: 30, 1: 0 })[level] ?? 0;
 
 function findSubject(subjects, subject) {
-  const name = norm(subject);
+  const name = norm(subject).replace(/^(a|an|any) /, "");
   const exact = subjects.find((s) => norm(s.name) === name);
   if (exact) return exact;
+  // Generic language requirement, e.g. "First Additional Language 50%":
+  // match any entered subject at that level, whichever language it is.
+  const genericLevel = {
+    "first additional language": " first additional language",
+    "fal": " first additional language",
+    "home language": " home language",
+    "hl": " home language",
+    "second additional language": " second additional language",
+  }[name];
+  if (genericLevel) {
+    return subjects
+      .filter((s) => norm(s.name).endsWith(genericLevel))
+      .sort((a, b) => Number(b.mark) - Number(a.mark))[0];
+  }
   if (LANGUAGES.includes(name)) {
     return subjects
       .filter((s) => norm(s.name).startsWith(name + " "))

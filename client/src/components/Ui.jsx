@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink, FileText } from "lucide-react";
+import { checkCourse } from "../lib/eligibility.js";
 export function Button({ to, children, variant = "primary", ...props }) {
   const cls = `btn btn-${variant} ${props.className || ""}`.trim();
   return to ? (
@@ -89,6 +90,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
     return null;
   };
   const hasSubjects = userSubjects.length > 0;
+  const result = hasSubjects ? checkCourse(userSubjects, course) : null;
 
   return (
     <article className="card course-card">
@@ -102,6 +104,21 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
         <p style={{ margin: "6px 0", fontWeight: 700, fontSize: 14 }}>
           Your APS {userAps} / needs {course.min_aps ?? "?"} {Number(userAps) >= Number(course.min_aps ?? 99) ? "✅ APS met" : "❌ APS below"}
         </p>
+      )}
+            {result && (
+        <details style={{ margin: "8px 0" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>
+            {result.qualifies ? "Tap to see why you qualify" : "Tap to see why you don't qualify yet"} ({result.breakdown.length} requirements checked)
+          </summary>
+          <ul className="req-list">
+            {result.breakdown.map((x, i) => (
+              <li key={i} className={x.met ? "req-row met" : "req-row unmet"}>
+                {x.met ? "✅" : "❌"} <b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum}
+                {x.status ? ` — ${x.status}` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {!hasSubjects && <p className="muted" style={{ fontSize: 13 }}>{(() => {
   const levelToPct = (lvl) => { const n = Number(lvl); return isNaN(n) ? null : Math.min(80, (n + 1) * 10); };
@@ -175,7 +192,7 @@ export function CourseCard({ course, userAps = null, userSubjects = [] }) {
         </p>
       )}
       <div className="card-actions">
-        {course.application_url && (
+        {course.application_url && (!result || result.qualifies) && (
           <a
             className="btn btn-primary btn-small"
             href={course.application_url}

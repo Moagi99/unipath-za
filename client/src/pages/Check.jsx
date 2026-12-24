@@ -237,7 +237,7 @@ export default function Check() {
         </p>
         <details style={{ margin: "0 0 12px" }}>
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>
-            {r.qualifies ? "Tap to see why you qualify" : "Tap to see why you don't qualify yet"} ({rows.length + 1} requirements checked)
+            {r.qualifies ? "Tap to see why you qualify" : "Tap to see why you don't qualify yet"} ({rows.length} requirements checked)
           </summary>
           <ul className="req-list">
             <li className={r.aps >= r.required_aps ? "req-row met" : "req-row unmet"}>
@@ -271,7 +271,7 @@ export default function Check() {
           </p>
         )}
         <div className="result-actions">
-          {r.course.application_url && (<a className="btn btn-primary" href={r.course.application_url} target="_blank" rel="noreferrer">Apply now <ExternalLink size={17} /></a>)}
+          {r.qualifies && r.course.application_url && (<a className="btn btn-primary" href={r.course.application_url} target="_blank" rel="noreferrer">Apply now <ExternalLink size={17} /></a>)}
           {r.course.prospectus_url && (<a className="btn btn-light" href={r.course.prospectus_url} target="_blank" rel="noreferrer"><FileDown size={17} /> Prospectus</a>)}
         </div>
       </div>
