@@ -235,19 +235,19 @@ export default function Check() {
         <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
           {r.qualifies ? "✅ You qualify" : "❌ You don't qualify"} · APS {r.aps} / needs {r.required_aps}
         </p>
-        <details open={!r.qualifies} style={{ margin: "0 0 12px" }}>
+        <details style={{ margin: "0 0 12px" }}>
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>
-            {r.qualifies ? "Why you qualify" : "Why you don't qualify yet"} ({rows.length + 1} requirements checked)
+            {r.qualifies ? "Tap to see why you qualify" : "Tap to see why you don't qualify yet"} ({rows.length + 1} requirements checked)
           </summary>
-          <ul style={{ margin: "10px 0 0", paddingLeft: 0, listStyle: "none", display: "grid", gap: 8 }}>
-            <li>
+          <ul className="req-list">
+            <li className={r.aps >= r.required_aps ? "req-row met" : "req-row unmet"}>
               {r.aps >= r.required_aps ? "✅" : "❌"} <b>APS:</b> you have {r.aps}, needs {r.required_aps}
               {r.aps >= r.required_aps
                 ? r.aps > r.required_aps ? ` — ${r.aps - r.required_aps} above the minimum` : " — exactly meets the minimum"
                 : ` — short by ${r.required_aps - r.aps}`}
             </li>
             {rows.filter((x) => !/aps/i.test(x.requirement || "")).map((x, i) => (
-              <li key={i}>
+              <li key={i} className={x.met ? "req-row met" : "req-row unmet"}>
                 {x.met ? "✅" : "❌"} <b>{x.requirement}:</b> you have {x.your_result}, needs {x.minimum}
                 {x.status ? ` — ${x.status}` : x.met ? " — met" : " — not met"}
               </li>
@@ -474,25 +474,6 @@ export default function Check() {
                 </div>
                 {showNotYet && notYet.map((r) => (<ResultCard key={r.course.id} r={r} />))}
               </>
-            )}
-            {!qualifies.length && (
-              <Button
-                onClick={() =>
-                  navigate("/recommendations", {
-                    state: {
-                      subjects: rows.filter(r=>r.name&&r.mark!=='').map((r) => ({
-                        name: r.name,
-                        mark: Number(r.mark),
-                      })),
-                      aps,
-                      dreamCourseName: selectedGroup ? groupLabel(selectedGroup) : "",
-                      targetResult: results.find(r=>!r.qualifies) || results[0] || null,
-                    },
-                  })
-                }
-              >
-                See courses I qualify for <ArrowRight size={17} />
-              </Button>
             )}
             <div className="result-actions">
               <Button
