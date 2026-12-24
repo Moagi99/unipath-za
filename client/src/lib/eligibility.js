@@ -58,6 +58,7 @@ function findSubject(subjects, subject) {
   // match any entered subject at that level, whichever language it is.
   const genericLevel = {
     "first additional language": " first additional language",
+    "additional language": " additional language",
     "fal": " first additional language",
     "home language": " home language",
     "hl": " home language",
