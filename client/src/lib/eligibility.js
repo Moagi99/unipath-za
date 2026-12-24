@@ -126,7 +126,7 @@ function witsPoints(name, mark) {
   return base + bonus;
 }
 
-function witsAPS(subjects) {
+function witsAPS(subjects, course) {
   const best = new Map();
   for (const s of subjects) {
     if (!s.name || s.mark === "" || s.mark == null) continue;
@@ -134,8 +134,20 @@ function witsAPS(subjects) {
     if (!Number.isFinite(mark)) continue;
     best.set(name, Math.max(best.get(name) ?? -1, mark));
   }
-  const points = [...best.entries()].map(([n, m]) => witsPoints(n, m)).sort((a, b) => b - a);
-  return points.slice(0, 7).reduce((sum, n) => sum + n, 0);
+  const forced = new Set();
+  if (best.has("life orientation")) forced.add("life orientation");
+  for (const group of course?.subject_requirements || []) {
+    let pick = null, pickMark = -1;
+    for (const opt of group.any_of || []) {
+      const f = findSubject(subjects, opt.subject);
+      if (f && Number(f.mark) > pickMark) { pick = norm(f.name); pickMark = Number(f.mark); }
+    }
+    if (pick) forced.add(pick);
+  }
+  const entries = [...best.entries()].map(([n, m]) => [n, witsPoints(n, m)]);
+  const forcedPts = entries.filter(([n]) => forced.has(n)).map(([, pts]) => pts);
+  const restPts = entries.filter(([n]) => !forced.has(n)).map(([, pts]) => pts).sort((a, b) => b - a);
+  return forcedPts.concat(restPts).slice(0, 7).reduce((sum, n) => sum + n, 0);
 }
 
 function witsMatricAverage(subjects) {
@@ -260,7 +272,7 @@ export function checkCourse(subjects, course) {
     }
   } else if (/witwatersrand|\bwits\b/i.test(course.university_name || course.university || "")) {
     if (requiredAps > 0) {
-      const score = witsAPS(subjects);
+      const score = witsAPS(subjects, course);
       breakdown.push({
         requirement: "Wits APS (out of 56)",
         your_result: String(score),
@@ -277,7 +289,7 @@ export function checkCourse(subjects, course) {
         your_result: avg == null ? "Not enough subjects entered" : `${avg}% matric average (5 subjects)`,
         minimum: "No published APS minimum",
         met: avg != null,
-        status: "Selection by Composite Index: matric average + NBT. NBT required",
+        status: "Selection by Composite Index: 60% matric average + 40% NBT. NBT required",
       });
       if (avg == null) reasons.push("Wits Health Sciences selects on a Composite Index (matric average + NBT), not APS. Enter English, Mathematics, Life/Physical Sciences and two other subjects.");
     }
